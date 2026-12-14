@@ -1693,6 +1693,7 @@ kbd {
    手机模式（自动检测触屏/手机）：棋盘常驻 + 单屏标签菜单
    ============================================================ */
 .mobile-bar { display: none; }
+.mobile-sheet-close { display: none; }
 
 html.is-mobile,
 html.is-mobile body {
@@ -2032,7 +2033,359 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   vertical-align: middle;
 }
 
+/* 顶栏生命条 */
+.stat-hp {
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+.stat-hp i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #34d399, #a7f3d0);
+  transition: width 0.2s;
+}
+.stat-hp.low i { background: linear-gradient(90deg, #fb7185, #fecdd3); }
+.stat.low b { color: var(--red); }
+
+/* 电脑端隐藏侧栏的生命面板，生命/矿工等级放在顶栏 */
+html:not(.is-mobile) .sidebar > .mine-panel { display: none; }
+
+/* 特殊配方可折叠 */
+.recipe-toggle {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(30, 41, 59, 0.7);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 3px 9px;
+  font: 700 9px/1.2 -apple-system, "PingFang SC", sans-serif;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.recipe-toggle:hover { background: rgba(51, 65, 85, 0.85); }
+.recipe-panel.collapsed .recipe-legend,
+.recipe-panel.collapsed .recipe-list { display: none; }
+.recipe-panel.collapsed .panel-head { margin-bottom: 0; }
+html.is-mobile .recipe-toggle { display: none !important; }
+
+/* 电脑端特殊配方：从底部向上展开，覆盖上方内容 */
+.recipe-body { display: flex; flex-direction: column; }
+.recipe-panel.collapsed .recipe-body { display: none; }
+html:not(.is-mobile) .recipe-panel:not(.collapsed) .recipe-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  max-height: min(560px, calc(100vh - 220px));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 9px;
+  background: linear-gradient(180deg, rgba(18, 28, 48, 0.985), rgba(9, 15, 28, 0.985));
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58);
+  overflow: hidden;
+}
+html:not(.is-mobile) .recipe-panel:not(.collapsed) .recipe-body .recipe-list {
+  max-height: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   赛博朋克 2077 入侵协议主题
+   ============================================================ */
+html.theme-cyber {
+  --bg: #030604;
+  --panel: rgba(5, 11, 6, 0.94);
+  --panel-2: rgba(9, 17, 10, 0.96);
+  --line: rgba(199, 255, 74, 0.15);
+  --line-strong: rgba(199, 255, 74, 0.4);
+  --text: #efffe0;
+  --muted: #a9bd8d;
+  --dim: #7d916d;
+  --gold: #d6ff3f;
+  --gold-2: #9fe600;
+  --cyan: #43f4ee;
+  --pink: #ff5aa8;
+  --green: #a8ff5c;
+  --red: #ff405d;
+  --violet: #c89dff;
+  --radius: 2px;
+  --font: "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, "PingFang SC", "Hiragino Sans GB", monospace;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.66);
+}
+html.theme-cyber body {
+  background:
+    radial-gradient(900px 520px at 50% -4%, rgba(190, 255, 80, 0.065), transparent 64%),
+    radial-gradient(600px 500px at 100% 60%, rgba(67, 244, 238, 0.035), transparent 70%),
+    linear-gradient(180deg, #030604 0%, #020403 100%);
+}
+html.theme-cyber body::before {
+  background-image:
+    linear-gradient(rgba(190, 255, 70, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190, 255, 70, 0.04) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: none;
+  opacity: 0.8;
+}
+html.theme-cyber body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0, rgba(0, 0, 0, 0.16) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+html.theme-cyber button,
+html.theme-cyber input,
+html.theme-cyber select { font-family: var(--font); }
+
+html.theme-cyber .topbar { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+html.theme-cyber .logo-gem { filter: drop-shadow(0 0 14px rgba(214, 255, 63, 0.4)); }
+html.theme-cyber .logo-gem::before {
+  background: linear-gradient(145deg, #f2ffc4 0%, #d6ff3f 30%, #7aab06 66%, #142000 100%);
+}
+html.theme-cyber .logo-gem::after { background: rgba(214, 255, 63, 0.48); }
+html.theme-cyber .logo-gem i { border-color: rgba(214, 255, 63, 0.35); border-radius: 0; }
+html.theme-cyber .brand-text h1 {
+  font-family: var(--font);
+  letter-spacing: 0.12em;
+  text-shadow: 1px 0 rgba(255, 0, 90, 0.28), -1px 0 rgba(0, 255, 255, 0.22);
+}
+html.theme-cyber .brand-text h1 em { color: var(--cyan); text-shadow: 0 0 18px rgba(67, 244, 238, 0.35); }
+html.theme-cyber .brand-text span { color: var(--dim); letter-spacing: 0.26em; }
+
+html.theme-cyber .statbar {
+  background: #040805;
+  border-color: var(--line-strong);
+  border-radius: 1px;
+  padding: 0;
+  box-shadow: 0 0 18px rgba(214, 255, 63, 0.05);
+}
+html.theme-cyber .stat { border-right-color: var(--line); }
+html.theme-cyber .stat-label { color: var(--dim); letter-spacing: 0.16em; text-transform: uppercase; }
+html.theme-cyber .stat b { color: #f3ffe2; text-shadow: 0 0 12px rgba(214, 255, 63, 0.12); }
+html.theme-cyber .stat b.gold { color: var(--gold); text-shadow: 0 0 14px rgba(214, 255, 63, 0.4); }
+html.theme-cyber .stat-hp { border-radius: 0; background: rgba(214, 255, 63, 0.12); }
+html.theme-cyber .stat-hp i { border-radius: 0; background: var(--gold); box-shadow: 0 0 10px rgba(214, 255, 63, 0.5); }
+html.theme-cyber .stat-hp.low i { background: var(--red); box-shadow: 0 0 10px rgba(255, 64, 93, 0.6); }
+
+html.theme-cyber .btn {
+  border-radius: 1px;
+  border-color: rgba(214, 255, 63, 0.32);
+  background: #050a06;
+  color: #dff5b8;
+  text-shadow: none;
+  box-shadow: none;
+  letter-spacing: 0.03em;
+}
+html.theme-cyber .btn:hover { background: rgba(214, 255, 63, 0.12); border-color: var(--gold); color: #f7ffdf; }
+html.theme-cyber .btn.primary {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #061004;
+  text-shadow: none;
+  font-weight: 800;
+  box-shadow: 0 0 18px rgba(214, 255, 63, 0.18);
+}
+html.theme-cyber .btn.primary:hover { background: #e8ff9c; filter: none; }
+html.theme-cyber .btn.icon { color: var(--muted); background: transparent; }
+html.theme-cyber .btn.icon:hover { color: var(--gold); border-color: var(--gold); }
+html.theme-cyber .btn.icon.active { color: var(--gold); background: rgba(214, 255, 63, 0.1); border-color: var(--gold); }
+html.theme-cyber .btn.wave-btn.boss { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 20px rgba(255, 64, 93, 0.25); }
+html.theme-cyber .btn.mini { border-radius: 1px; }
+html.theme-cyber .theme-btn { width: 37px; height: 37px; min-width: 37px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; line-height: 1; letter-spacing: 0; color: var(--gold); }
+
+html.theme-cyber .stage-frame {
+  border-radius: 1px;
+  border-color: var(--line-strong);
+  background: #030604;
+  box-shadow: 0 0 28px rgba(214, 255, 63, 0.06), inset 0 0 0 1px rgba(214, 255, 63, 0.05);
+}
+html.theme-cyber .stage-frame::after { border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(214, 255, 63, 0.07), inset 0 -70px 90px rgba(0, 0, 0, 0.35); }
+html.theme-cyber #game { background: #030604; }
+html.theme-cyber .wave-info { color: var(--muted); }
+html.theme-cyber .wave-info b { color: var(--gold); }
+html.theme-cyber .enemy-chip, html.theme-cyber .boss-tag { border-radius: 1px; }
+html.theme-cyber .wavebar { border-radius: 0; background: rgba(214, 255, 63, 0.1); }
+html.theme-cyber .wavebar i { border-radius: 0; background: var(--gold); box-shadow: 0 0 8px rgba(214, 255, 63, 0.45); }
+html.theme-cyber .hints { color: var(--dim); }
+html.theme-cyber kbd { border-radius: 1px; border-color: var(--line); background: #050a06; color: var(--muted); }
+
+html.theme-cyber .panel {
+  border-radius: 1px;
+  border-color: var(--line);
+  background: linear-gradient(180deg, rgba(7, 14, 8, 0.97), rgba(3, 7, 4, 0.98));
+  box-shadow: none;
+}
+html.theme-cyber .panel::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 14px;
+  height: 14px;
+  border-top: 1px solid var(--gold);
+  border-left: 1px solid var(--gold);
+  pointer-events: none;
+  opacity: 0.8;
+}
+html.theme-cyber .panel::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 14px;
+  height: 14px;
+  border-bottom: 1px solid var(--gold);
+  border-right: 1px solid var(--gold);
+  pointer-events: none;
+  opacity: 0.55;
+}
+html.theme-cyber .panel-head { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+html.theme-cyber .panel-head h2 { color: var(--gold); font-family: var(--font); letter-spacing: 0.12em; font-weight: 700; }
+html.theme-cyber .panel-head .hint, html.theme-cyber .panel-head .counter { color: var(--muted); }
+html.theme-cyber .panel-note { color: var(--dim); }
+html.theme-cyber .dot.gold, html.theme-cyber .dot.cyan, html.theme-cyber .dot.pink { border-radius: 0; }
+html.theme-cyber .draft-slot {
+  border-radius: 1px;
+  border-color: var(--line);
+  background: rgba(4, 9, 5, 0.9);
+}
+html.theme-cyber .draft-slot:hover { border-color: var(--gold); }
+html.theme-cyber .draft-slot.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(214, 255, 63, 0.2); }
+html.theme-cyber .draft-slot .d-lv-pips i { border-radius: 0; }
+html.theme-cyber .save-card {
+  border-radius: 1px;
+  border-color: var(--line);
+  background: rgba(4, 9, 5, 0.82);
+}
+html.theme-cyber .save-card.special { border-color: rgba(214, 255, 63, 0.35); background: rgba(214, 255, 63, 0.045); }
+html.theme-cyber .save-card.tianming { border-color: var(--gold); background: rgba(214, 255, 63, 0.07); box-shadow: 0 0 16px rgba(214, 255, 63, 0.1); }
+html.theme-cyber .save-card.tianming .save-main b { color: var(--gold); }
+html.theme-cyber .save-card .save-btn {
+  border-radius: 1px;
+  border-color: rgba(214, 255, 63, 0.35);
+  background: rgba(214, 255, 63, 0.06);
+  color: var(--gold);
+}
+html.theme-cyber .save-card .save-btn:hover { background: rgba(214, 255, 63, 0.16); border-color: var(--gold); }
+html.theme-cyber .save-empty { color: var(--dim); }
+
+html.theme-cyber .info-stat {
+  border-radius: 1px;
+  border-color: var(--line);
+  background: rgba(214, 255, 63, 0.035);
+}
+html.theme-cyber .info-special {
+  border-radius: 1px;
+  border-color: rgba(214, 255, 63, 0.22);
+  background: rgba(214, 255, 63, 0.055);
+}
+html.theme-cyber .info-actions .btn { border-radius: 1px; }
+html.theme-cyber .info-gem-head .name .lv-badge { border-radius: 1px; border-color: var(--gold); }
+html.theme-cyber .info-kills { color: var(--dim); }
+
+html.theme-cyber .recipe-row {
+  border-radius: 1px;
+  border-color: var(--line);
+  background: rgba(214, 255, 63, 0.025);
+}
+html.theme-cyber .recipe-toggle { border-radius: 1px; border-color: var(--line-strong); background: #050a06; color: var(--gold); }
+html.theme-cyber .recipe-toggle:hover { background: rgba(214, 255, 63, 0.12); }
+html.theme-cyber .recipe-body { border-radius: 1px; }
+html.theme-cyber .recipe-body .req-chip, html.theme-cyber .recipe-legend .req-chip { border-radius: 1px; }
+html.theme-cyber .req-chip.owned-draft { color: var(--green); border-color: rgba(168, 255, 92, 0.35); }
+html.theme-cyber .req-chip.owned-board { color: var(--gold); border-color: rgba(214, 255, 63, 0.35); }
+html.theme-cyber .req-chip.owned-missing { color: var(--dim); border-color: var(--line); }
+html.theme-cyber .hidden-tag { border-radius: 1px; border-color: rgba(200, 157, 255, 0.5); }
+html.theme-cyber .recipe-panel .hint { color: var(--dim); }
+
+html.theme-cyber .banner b {
+  border-radius: 1px;
+  color: var(--gold);
+  background: linear-gradient(90deg, transparent, rgba(2, 6, 3, 0.78) 20%, rgba(2, 6, 3, 0.78) 80%, transparent);
+  text-shadow: 0 0 28px rgba(214, 255, 63, 0.45), 2px 0 rgba(255, 0, 90, 0.35), -2px 0 rgba(0, 255, 255, 0.25);
+}
+html.theme-cyber .banner.boss b { color: var(--red); text-shadow: 0 0 30px rgba(255, 64, 93, 0.55); }
+html.theme-cyber .banner.clear b { color: var(--cyan); text-shadow: 0 0 30px rgba(67, 244, 238, 0.45); }
+html.theme-cyber .toast {
+  border-radius: 1px;
+  border-color: rgba(214, 255, 63, 0.35);
+  background: rgba(3, 8, 4, 0.96);
+  color: var(--gold);
+}
+html.theme-cyber .toast.error { border-color: rgba(255, 64, 93, 0.55); color: #ffb3bf; }
+html.theme-cyber .toast.good { border-color: rgba(168, 255, 92, 0.45); color: var(--green); }
+html.theme-cyber .phase-badge { border-radius: 1px; border-color: var(--line-strong); background: rgba(3, 8, 4, 0.9); color: var(--gold); }
+html.theme-cyber .phase-badge.warn { border-color: var(--gold); color: var(--gold); }
+html.theme-cyber .phase-badge.combat { border-color: var(--red); color: #ffc0cc; }
+html.theme-cyber .place-hint { border-radius: 1px; }
+
+html.theme-cyber .overlay { background: rgba(1, 4, 2, 0.76); }
+html.theme-cyber .intro-card, html.theme-cyber .modal {
+  border-radius: 1px;
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, rgba(8, 15, 9, 0.99), rgba(2, 6, 3, 0.995));
+  box-shadow: 0 0 60px rgba(214, 255, 63, 0.06), 0 50px 120px rgba(0, 0, 0, 0.75);
+}
+html.theme-cyber .intro-card::before {
+  border-radius: 1px;
+  background: linear-gradient(120deg, rgba(214, 255, 63, 0.5), transparent 28%, transparent 72%, rgba(67, 244, 238, 0.35));
+}
+html.theme-cyber .intro-card h1 { color: var(--gold); text-shadow: 0 0 40px rgba(214, 255, 63, 0.25), 2px 0 rgba(255, 0, 90, 0.25), -2px 0 rgba(0, 255, 255, 0.2); }
+html.theme-cyber .intro-card h1 span { color: var(--cyan); }
+html.theme-cyber .intro-sub, html.theme-cyber .intro-foot { color: var(--muted); }
+html.theme-cyber .eyebrow { color: var(--gold); }
+html.theme-cyber .modal h2 { color: var(--gold); }
+html.theme-cyber .modal-close { border-radius: 1px; border-color: var(--line); background: #050a06; }
+html.theme-cyber .help-body section { border-top-color: var(--line); }
+html.theme-cyber .help-body p, html.theme-cyber .help-body li { color: var(--muted); }
+html.theme-cyber .help-body h3 { color: var(--gold); }
+html.theme-cyber .help-body .warn { color: #ffd0b0; background: rgba(255, 64, 93, 0.06); border-left-color: var(--red); border-radius: 0; }
+html.theme-cyber .help-body strong { color: var(--text); }
+html.theme-cyber .log-content { border-radius: 1px; border-color: var(--line); background: #030704; color: var(--muted); }
+html.theme-cyber .app-foot { color: var(--dim); border-top-color: var(--line); }
+html.theme-cyber .app-foot .foot-tip { color: var(--dim); }
+
+html.theme-cyber .mobile-bar {
+  background: #020503;
+  border-top-color: var(--line-strong);
+  backdrop-filter: none;
+}
+html.theme-cyber .mobile-bar .mbtn {
+  border-radius: 1px;
+  border-color: var(--line-strong);
+  background: #050a06;
+  color: var(--muted);
+  font-family: var(--font);
+}
+html.theme-cyber .mobile-bar .mbtn.active {
+  color: #041004;
+  border-color: var(--gold);
+  background: var(--gold);
+}
+html.is-mobile.theme-cyber body::after { opacity: 0.22; }
+html.theme-cyber .recipe-panel.mobile-active { background: #030704; }
+html.theme-cyber .recipe-panel.mobile-active .panel-head { background: #030704; }
+html.is-mobile #btnTheme { display: none; }
+
+.btn.theme-btn { font-size: 9px; letter-spacing: 0; }
+
 </style>
+<script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 </head>
 <body>
 <div id="app">
@@ -2048,18 +2401,19 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     <div class="statbar">
       <div class="stat" id="statMineBox">
         <span class="stat-label">生命值</span>
-        <b id="statMine">22</b>
+        <b id="statMine">30/30</b>
+        <span class="stat-hp"><i id="topHpFill"></i></span>
       </div>
       <div class="stat">
         <span class="stat-label">金币</span>
-        <b id="statGold" class="gold">200</b>
+        <b id="statGold" class="gold">1000</b>
       </div>
       <div class="stat">
         <span class="stat-label">波次</span>
         <b id="statWave">1<span class="den">/50</span></b>
       </div>
       <div class="stat">
-        <span class="stat-label">等级</span>
+        <span class="stat-label">矿工等级</span>
         <b id="statLevel">Lv.1</b>
       </div>
       <div class="stat">
@@ -2074,6 +2428,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       <button id="btnPause" class="btn icon" title="暂停 (P)">❚❚</button>
       <button id="btnSound" class="btn icon" title="声音 (M，默认静音)">🔊</button>
       <button id="btnLog" class="btn icon" title="运行日志 (F2)">▤</button>
+      <button id="btnTheme" class="btn icon theme-btn" title="切换视觉主题：黑客 / 经典">黑客</button>
       <button id="btnHelp" class="btn icon" title="玩法说明">?</button>
     </div>
   </header>
@@ -2106,7 +2461,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         </div>
         <div class="mine-hp"><i id="mineHpFill"></i></div>
         <div class="mine-upgrades" id="mineUpgrades"></div>
-        <p class="panel-note">矿工等级自动提升，并决定你能建造出的最高原石等级；金币用于四个技能：射程、攻速、伤害、换位，统一 200 金币/次。矿工等级仍然自动提升。</p>
+        <p class="panel-note">矿工等级自动提升，并决定你能建造出的最高原石等级；金币用于技能：射程、攻速、伤害、换位各 200 金币，重新建造 500 金币。矿工等级仍然自动提升。</p>
       </section>
 
       <section class="panel draft-panel">
@@ -2117,9 +2472,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         <div id="draftGrid" class="draft-grid"></div>
         <button id="btnBuild" class="btn primary build-btn" disabled>先选择空地</button>
         <button id="btnField" class="btn field-btn" disabled>场上合成</button>
-        <button id="btnRange" class="btn range-btn" disabled>射程 +0.3 · 200</button>
-        <button id="btnHaste" class="btn range-btn" disabled>攻速 +5% · 200</button>
-        <button id="btnDamage" class="btn range-btn" disabled>伤害 +5% · 200</button>
+        <button id="btnRange" class="btn range-btn" disabled>射程 +25% · 200</button>
+        <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 200</button>
+        <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 200</button>
+        <button id="btnRebuild" class="btn range-btn" disabled>重新建造 · 500</button>
         <button id="btnSwap" class="btn swap-btn" disabled>换位 · 200</button>
         <p class="panel-note" id="draftNote">每波 5 次建造。双击空地直接建造；也可以单击空地后点「建造」。原石类型随机，5 颗建成后留 1 颗，其余 4 颗石化。</p>
         <p class="code-legend"><b>R</b>红 <b>Y</b>黄 <b>D</b>钻 <b>B</b>蓝 <b>G</b>翡 <b>Q</b>紫 <b>P</b>海 <b>E</b>蛋</p>
@@ -2142,14 +2498,17 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         <div class="panel-head">
           <h2><i class="dot violet"></i>特殊配方</h2>
           <span class="hint">按配方材料</span>
+          <button id="recipeToggle" class="recipe-toggle" type="button" aria-expanded="false">展开</button>
           <button id="recipeClose" class="mobile-recipe-close" type="button">返回</button>
         </div>
-        <div class="recipe-legend">
-          <span class="req-chip owned-draft">本轮</span><span>本轮已建造</span>
-          <span class="req-chip owned-board">场上</span><span>场上已有</span>
-          <span class="req-chip owned-missing">缺少</span><span>还没有</span>
+        <div class="recipe-body">
+          <div class="recipe-legend">
+            <span class="req-chip owned-draft">本轮</span><span>本轮已建造</span>
+            <span class="req-chip owned-board">场上</span><span>场上已有</span>
+            <span class="req-chip owned-missing">缺少</span><span>还没有</span>
+          </div>
+          <div id="recipeList" class="recipe-list"></div>
         </div>
-        <div id="recipeList" class="recipe-list"></div>
       </section>
 
     </aside>
@@ -2212,7 +2571,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       <section>
         <h3>同色合成</h3>
         <p>本轮建成的 5 颗原石中，如果有 <strong>2 颗同类型、同等级</strong>，可以在留存时合成成 <strong>等级 +1</strong> 的宝石并留下。如果有 <strong>4 颗同类型同等级</strong>，可以四合一，直接 <strong>等级 +2</strong>。被合成/特殊合成消耗的材料不会腾空，会和其他原石一样在原地石化；只有锚点位置变成成品塔。这样 5 个原石位置始终都会被塔或石头占住。</p>
-        <p>原石品质从低到高：<strong>碎裂 → 破碎 → 普通 → 无瑕 → 完美 → 巨型</strong>。巨型只能通过合成获得。矿工等级会自动提升：Lv.1 起步，10 波后 Lv.2（最高2级），16 波后 Lv.3（最高3级），24 波后 Lv.4（最高4级），30 波后 Lv.5（最高5级）。等级只限制新建原石的上限；6级巨型仍只能靠合并。金币用于射程、攻速、伤害、换位四个技能。</p>
+        <p>原石品质从低到高：<strong>碎裂 → 破碎 → 普通 → 无瑕 → 完美 → 巨型</strong>。巨型只能通过合成获得。矿工等级会自动提升：Lv.1 起步，10 波后 Lv.2（最高2级），16 波后 Lv.3（最高3级），24 波后 Lv.4（最高4级），30 波后 Lv.5（最高5级）。等级只限制新建原石的上限；6级巨型仍只能靠合并。金币用于射程、攻速、伤害、换位和重新建造。</p>
         <p>简易写法是<strong>字母 + 等级数字</strong>：<strong>R1</strong> = 碎裂红宝石，<strong>B1</strong> = 碎裂蓝宝石，<strong>P5</strong> = 完美海蓝宝石，<strong>E6</strong> = 巨型蛋白石。等级数字为 <strong>1 碎裂、2 破碎、3 普通、4 无瑕、5 完美、6 巨型</strong>。</p>
       </section>
 
@@ -2220,8 +2579,9 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         <h3>特殊宝石与“天命”</h3>
         <p>本轮建成的 5 颗如果刚好满足配方，可以直接把配方要求的材料合成特殊宝石（例如白银 <strong>B1+Y1+D1</strong>，黄金 <strong>P5+P4+D2</strong>，可能有同类型不同等级）。特殊合成塔没有等级；<br>特殊塔还能在场上继续进阶：<strong>白银骑士 = 白银 + Q2 + R3</strong>，<strong>巨大的孔雀石 = 孔雀石 + D2 + Y3</strong>，<strong>血红火山 = 星彩 + P3 + R4</strong>（范围灼烧），<strong>深海珍珠 = Q4 + D4 + E2</strong>。本轮留存只处理<strong>全来自本轮 5 颗</strong>的配方，三颗全本轮时标记为 <strong>“天命”</strong>。</p>
         <p><strong>场上旧塔的合成走独立的「场上合成」</strong>：只提供特殊配方，不提供同类型合并；同类型二合一/四合一只能在当前回合新建的 5 颗里做。场上已有的 4 个同名塔不会进化（例如场上 4 个 P3 不能变 P5）。</p>
+        <p><strong>重新建造</strong>：500 金币，只能在本轮建造阶段使用。清空本轮已经建造但还没留存的全部原石，建造次数重置为 5 次，从第 1 颗重新开始；已建造的原石直接消失，不产生石头，场上已留存的塔不会消失。</p>
         <p><strong>换位技能</strong>：200 金币/次。点「换位」后可以选两颗已留存塔互换，或选一颗好宝石（场上塔或本轮原石）和一颗废石头互换；阻挡格不变，也不占用本轮留存。</p>
-        <p><strong>强化技能</strong>：射程 200 金币/次（+0.3，最高 +1.5）；攻速/伤害各 200 金币/次（+5%，最高 +25%）；光环范围也会增加。</p>
+        <p><strong>强化技能</strong>：射程 200 金币/次（+25%，最高 +125%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。</p>
         <div id="gemCodex" class="gem-codex"></div>
       </section>
 
@@ -2229,8 +2589,8 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         <h3>生命值与金币</h3>
         <ul>
           <li>生命值就是你的总生命。普通怪漏过损失 1 点，BOSS 损失 3 点。</li>
-          <li>矿工等级自动提升，并决定可建造的最高原石等级；金币用于射程、攻速、伤害、换位四个技能，统一 200 金币/次。</li>
-          <li>技能每次消耗 200 金币；金币不足时按钮会变灰。</li>
+          <li>矿工等级自动提升，并决定可建造的最高原石等级；金币用于射程、攻速、伤害、换位和重新建造；前四个各 200 金币，重新建造 500 金币。</li>
+          <li>技能消耗 200/500 金币；金币不足或阶段不对时按钮会变灰。</li>
           <li>每波结束获得金币；BOSS 掉落更多。</li>
         </ul>
       </section>
@@ -2329,10 +2689,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   // 怪物必须依次经过 1 → 4 → 6 → 3 → 2 → 8 → 9。
   // 5（中央）是 5x5 中央阵地，不是固定过点。
   const DEFAULT_STONES = [
-    { x: 0, y: 11 }, { x: 1, y: 11 }, { x: 2, y: 11 },
-    { x: 11, y: 0 }, { x: 11, y: 1 }, { x: 11, y: 2 },
-    { x: 20, y: 11 }, { x: 21, y: 11 }, { x: 22, y: 11 },
-    { x: 11, y: 20 }, { x: 11, y: 21 }, { x: 11, y: 22 },
+    { x: 0, y: 11 }, { x: 1, y: 11 },
+    { x: 11, y: 0 }, { x: 11, y: 1 },
+    { x: 21, y: 11 }, { x: 22, y: 11 },
+    { x: 11, y: 21 }, { x: 11, y: 22 },
   ];
 
   const WAYPOINTS = [
@@ -2347,7 +2707,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
 
   const DIFFICULTIES = {
     easy: { id: 'easy', name: '简单', hpMul: 0.78, goldMul: 1.2, mine: 30, startGold: 80, desc: '适合第一次下矿，生命值更高' },
-    normal: { id: 'normal', name: '普通', hpMul: 1.1, goldMul: 1.0, mine: 30, startGold: 200, desc: '标准模式' },
+    normal: { id: 'normal', name: '普通', hpMul: 1.1, goldMul: 1.0, mine: 30, startGold: 1000, desc: '标准模式' },
     hard: { id: 'hard', name: '困难', hpMul: 1.35, goldMul: 0.9, mine: 16, startGold: 50, desc: '原石品质与生命值都更紧张' },
     extreme: { id: 'extreme', name: '极难', hpMul: 1.7, goldMul: 0.8, mine: 12, startGold: 40, desc: '最高难度' },
   };
@@ -3671,10 +4031,31 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       }
   ];
 
+  // 特殊塔的强度等级：基础宝石按自身等级；特殊塔 = 配方中最高强度 +1
+  // 白银=2、白银骑士=4、粉红钻石=6、巨大粉红钻石=7、光明之山=8
+  const SPECIAL_POWER = {};
+  function computeSpecialPower(id) {
+    if (SPECIAL_POWER[id]) return SPECIAL_POWER[id];
+    const sp = specialById(id);
+    if (!sp) return 0;
+    let power = 1;
+    for (let i = 0; i < sp.req.length; i++) {
+      const req = sp.req[i];
+      if (specialById(req)) power = Math.max(power, 1 + computeSpecialPower(req));
+      else power = Math.max(power, 1 + (sp.reqLevels && sp.reqLevels[i] ? sp.reqLevels[i] : 1));
+    }
+    SPECIAL_POWER[id] = power;
+    return power;
+  }
+  SPECIALS.forEach(function (sp) {
+    sp.power = computeSpecialPower(sp.id);
+    // 视觉保留 4 个档位：强度 2/4/6/7/8 -> 1/2/3/4/4
+    sp.tier = Math.max(1, Math.ceil(sp.power / 2));
+  });
   const GEM_TYPES = BASE_TYPES.concat(SPECIALS.map(function (s) {
     return {
       id: s.id, name: s.name, short: s.short, en: s.en, color: s.color, light: s.light, dark: s.dark,
-      shape: s.shape, role: s.role, desc: s.desc, isSpecial: true,
+      shape: s.shape, role: s.role, desc: s.desc, isSpecial: true, tier: s.tier || 1, power: s.power || 2,
       baseDmg: s.baseDmg, baseCd: s.baseCd, baseRange: s.baseRange,
       dmgType: s.dmgType, targeting: s.targeting,
     };
@@ -3760,7 +4141,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const base = specialCfg || t;
     const damage = (base.baseDmg || 0) * dmgMul;
     const cooldown = (base.baseCd || 1) * cdMul;
-    const range = (base.baseRange || 3) + 0.15 * (lv - 1) + (rangeBonus || 0);
+    const range = ((base.baseRange || 3) + 0.15 * (lv - 1)) * (1 + (rangeBonus || 0));
     const s = {
       type: typeId, name: t.name, color: t.color, level: lv, levelName: levelName(lv),
       damage: damage, cooldown: cooldown, range: range,
@@ -3831,6 +4212,38 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     else if (s.effect === 'lucky') s.special = '天命光环 + 星火';
     return s;
   }
+
+  // 特殊塔伤害 = 配方材料伤害之和（特殊材料递归取自身伤害）
+  // 这样高阶材料合成的塔天然高于低阶材料合成的塔；不攻击的辅助塔保持 0
+  (function rebalanceSpecialDamage() {
+    const memo = {};
+    // 用户调整：白银约等于普通5级石头或更高；白银骑士再高一档
+    // 普通5级基础宝石的平均伤害约 406，白银 500；普通6级平均约 853，白银骑士 800
+    const TARGET = { silver: 500, silverknight: 800 };
+    function calc(id) {
+      if (memo[id] != null) return memo[id];
+      const sp = specialById(id);
+      if (!sp) return 0;
+      let sum = 0;
+      for (let i = 0; i < sp.req.length; i++) {
+        const req = sp.req[i];
+        const reqSpecial = specialById(req);
+        if (reqSpecial) {
+          sum += calc(req);
+        } else {
+          const lv = (sp.reqLevels && sp.reqLevels[i]) ? sp.reqLevels[i] : 1;
+          const st = gemStats(req, lv);
+          sum += st ? st.damage : 0;
+        }
+      }
+      const val = sp.noAttack ? 0 : (TARGET[id] != null ? TARGET[id] : sum);
+      sp.baseDmg = val;
+      if (GEM_TYPE[id]) GEM_TYPE[id].baseDmg = val;
+      memo[id] = val;
+      return val;
+    }
+    SPECIALS.forEach(function (sp) { calc(sp.id); });
+  })();
 
   function specialById(id) {
     for (let i = 0; i < SPECIALS.length; i++) if (SPECIALS[i].id === id) return SPECIALS[i];
@@ -4088,6 +4501,25 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     }
     res.cost = DOWNGRADE_COST;
     return res;
+  }
+
+  function rebuildDraft(gd) {
+    if (!gd) return { ok: false, reason: '游戏尚未开始' };
+    if (gd.phase !== 'build') return { ok: false, reason: '只能在本轮建造阶段重新建造' };
+    if (gd.gold < REBUILD_COST) return { ok: false, reason: '金币不足（重新建造需要 ' + REBUILD_COST + '）' };
+    gd.gold -= REBUILD_COST;
+    for (let i = 0; i < gd.draft.length; i++) {
+      const g = gd.draft[i];
+      if (g.cell) gd.grid[idx(g.cell.x, g.cell.y)] = 0;
+    }
+    gd.draft = [];
+    gd.buildsLeft = DRAFT_SIZE;
+    gd.draftVersion++;
+    gd.selectedDraftUid = null;
+    recomputeRoutes(gd);
+    recomputeHaste(gd);
+    emit(gd, { kind: 'rebuildDraft', cost: REBUILD_COST });
+    return { ok: true, cost: REBUILD_COST };
   }
 
   function allPlaced(gd) {
@@ -4581,16 +5013,17 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   const POWER_COSTS = [300, 550, 850, 1200, 1600];
   const SKILL_COST = 200;
   const DOWNGRADE_COST = 200;
+  const REBUILD_COST = 500;
   const SWAP_COST = SKILL_COST;
   const RANGE_COST = SKILL_COST;
   const SPEED_COST = SKILL_COST;
   const DAMAGE_COST = SKILL_COST;
-  const RANGE_STEP = 0.3;
-  const RANGE_MAX = 1.5;
-  const SPEED_STEP = 0.05;
-  const SPEED_MAX = 0.25;
-  const DAMAGE_STEP = 0.05;
-  const DAMAGE_MAX = 0.25;
+  const RANGE_STEP = 0.25;
+  const RANGE_MAX = 1.25;
+  const SPEED_STEP = 0.25;
+  const SPEED_MAX = 1.25;
+  const DAMAGE_STEP = 0.25;
+  const DAMAGE_MAX = 1.25;
 
   function buyLife(gd) {
     if (gd.phase === 'over' || gd.phase === 'victory') return { ok: false, reason: '游戏已结束' };
@@ -5162,13 +5595,13 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     SPECIALS: SPECIALS, CREEP_TYPES: CREEP_TYPES, DIFFICULTIES: DIFFICULTIES, LEVEL_WEIGHTS: LEVEL_WEIGHTS, levelForWave: levelForWave,
     QUALITY_COSTS: QUALITY_COSTS, PERFECT_COSTS: PERFECT_COSTS, POWER_COSTS: POWER_COSTS,
     SWAP_COST: SWAP_COST, RANGE_COST: RANGE_COST, SPEED_COST: SPEED_COST, DAMAGE_COST: DAMAGE_COST,
-    SKILL_COST: SKILL_COST, DOWNGRADE_COST: DOWNGRADE_COST, RANGE_STEP: RANGE_STEP, RANGE_MAX: RANGE_MAX, SPEED_STEP: SPEED_STEP, SPEED_MAX: SPEED_MAX, DAMAGE_STEP: DAMAGE_STEP, DAMAGE_MAX: DAMAGE_MAX,
+    SKILL_COST: SKILL_COST, DOWNGRADE_COST: DOWNGRADE_COST, REBUILD_COST: REBUILD_COST, RANGE_STEP: RANGE_STEP, RANGE_MAX: RANGE_MAX, SPEED_STEP: SPEED_STEP, SPEED_MAX: SPEED_MAX, DAMAGE_STEP: DAMAGE_STEP, DAMAGE_MAX: DAMAGE_MAX,
     createGame: createGame, update: update, startWave: startWave,
     placementCheck: placementCheck, buildRandom: buildRandom, removeStone: removeStone, rollGem: rollGem, placeDraft: placeDraft, pickUpDraft: pickUpDraft,
     downgradeDraft: downgradeDraft, allPlaced: allPlaced, placedDrafts: placedDrafts,
     saveOptions: saveOptions, saveDraft: saveDraft, findSpecial: findSpecial, findSpecials: findSpecials,
     fieldOptions: fieldOptions, combineField: combineField, swapGemWithStone: swapGemWithStone, swapUnits: swapUnits, applyNaturalMimic: applyNaturalMimic,
-    buyLife: buyLife, upgradeQuality: upgradeQuality, upgradePerfect: upgradePerfect, buyPower: buyPower, buyRange: buyRange, buySpeed: buySpeed, buyDamage: buyDamage,
+    buyLife: buyLife, upgradeQuality: upgradeQuality, upgradePerfect: upgradePerfect, buyPower: buyPower, buyRange: buyRange, buySpeed: buySpeed, buyDamage: buyDamage, rebuildDraft: rebuildDraft,
     wavePreview: wavePreview, composeWave: composeWave, gemStats: gemStats,
     levelName: levelName, specialById: specialById, draftWeights: draftWeights, addDefaultStones: addDefaultStones, DEFAULT_STONES: DEFAULT_STONES,
     recomputeRoutes: recomputeRoutes, recomputeHaste: recomputeHaste,
@@ -5238,14 +5671,14 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     end: $('endModal'), endBadge: $('endBadge'), endEyebrow: $('endEyebrow'), endTitle: $('endTitle'),
     endSub: $('endSub'), endStats: $('endStats'), btnEndless: $('btnEndless'), btnRestart: $('btnRestart'),
     btnChangeDiff: $('btnChangeDiff'),
-    mine: $('statMine'), mineBox: $('statMineBox'), gold: $('statGold'), wave: $('statWave'), kills: $('statKills'), statLevel: $('statLevel'),
+    mine: $('statMine'), mineBox: $('statMineBox'), topHpFill: $('topHpFill'), gold: $('statGold'), wave: $('statWave'), kills: $('statKills'), statLevel: $('statLevel'),
     btnWave: $('btnWave'), btnSpeed: $('btnSpeed'), btnPause: $('btnPause'), btnSound: $('btnSound'),
     btnHelp: $('btnHelp'),
     phaseBadge: $('phaseBadge'), banner: $('banner'), toast: $('toast'), placeHint: $('placeHint'), pauseVeil: $('pauseVeil'),
     mineHpText: $('mineHpText'), mineHpFill: $('mineHpFill'), mineUpgrades: $('mineUpgrades'),
-    btnBuild: $('btnBuild'), recipeClose: $('recipeClose'), infoClose: $('infoClose'), btnField: $('btnField'), btnSwap: $('btnSwap'), btnRange: $('btnRange'), btnHaste: $('btnHaste'), btnDamage: $('btnDamage'),
+    btnBuild: $('btnBuild'), btnTheme: $('btnTheme'), recipeClose: $('recipeClose'), infoClose: $('infoClose'), btnField: $('btnField'), btnSwap: $('btnSwap'), btnRange: $('btnRange'), btnHaste: $('btnHaste'), btnDamage: $('btnDamage'), btnRebuild: $('btnRebuild'),
     mobileBar: $('mobileBar'), btnLog: $('btnLog'), fieldModal: $('fieldModal'), fieldList: $('fieldList'), logModal: $('logModal'), logContent: $('logContent'), btnCopyLog: $('btnCopyLog'), btnDownloadLog: $('btnDownloadLog'), btnClearLog: $('btnClearLog'), draftCount: $('draftCount'), draftGrid: $('draftGrid'), draftNote: $('draftNote'),
-    saveHint: $('saveHint'), saveList: $('saveList'), recipeList: $('recipeList'),
+    saveHint: $('saveHint'), saveList: $('saveList'), recipeList: $('recipeList'), recipeToggle: $('recipeToggle'), recipePanel: document.querySelector('.recipe-panel'),
     info: $('infoContent'), waveInfo: $('waveInfo'),
   };
 
@@ -5285,6 +5718,8 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     lastMineSig: '',
     saveOptions: [],
     saveFieldOptions: [],
+    recipeCollapsed: !IS_MOBILE,
+    theme: 'cyber',
     endTimer: null,
     toastTimer: null,
     bannerTimer: null,
@@ -5378,6 +5813,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     size = size || 30;
     const t = G.GEM_TYPE[type];
     if (!t) return '';
+    const lv = Math.max(1, level || 1);
+    const tier = t.isSpecial ? Math.max(1, t.tier || 1) : 0;
+    const iconScale = t.isSpecial ? (1.16 + tier * 0.06) : (0.90 + lv * 0.04);
+    size = Math.round(size * iconScale);
     const id = 'gemgrad' + (++svgSeq);
     const pts = shapePointsString(t.shape);
     const hl = [[0, -0.82], [0.34, -0.12], [0, 0.24], [-0.34, -0.12]].map(function (p) {
@@ -5389,10 +5828,27 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       const p = shapePoints(t.shape, 1)[Math.floor(i * n / 4)];
       facets += 'M32,32 L' + (32 + p[0] * 28).toFixed(2) + ',' + (32 + p[1] * 28).toFixed(2) + ' ';
     }
-    const specialRing = t.isSpecial
-      ? '<circle cx="32" cy="32" r="29.5" fill="none" stroke="rgba(255,209,102,0.75)" stroke-width="1.8"/>' +
-        '<circle cx="32" cy="32" r="26.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>'
-      : '';
+    let specialRing = '';
+    if (t.isSpecial) {
+      specialRing = '<circle cx="32" cy="32" r="29.5" fill="none" stroke="rgba(255,209,102,0.75)" stroke-width="1.8"/>' +
+        '<circle cx="32" cy="32" r="26.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>';
+      if (tier >= 2) {
+        specialRing += '<circle cx="32" cy="32" r="31" fill="none" stroke="rgba(255,209,102,0.45)" stroke-width="1" stroke-dasharray="2 4"/>';
+      }
+      if (tier >= 3) {
+        const count = tier >= 4 ? 8 : 6;
+        for (let i = 0; i < count; i++) {
+          const a = i * Math.PI * 2 / count - Math.PI / 2;
+          const cx = 32 + Math.cos(a) * 30.2, cy = 32 + Math.sin(a) * 30.2;
+          specialRing += '<polygon points="' + cx.toFixed(1) + ',' + (cy - 1.8).toFixed(1) + ' ' +
+            (cx + 1.4).toFixed(1) + ',' + cy.toFixed(1) + ' ' + cx.toFixed(1) + ',' + (cy + 1.8).toFixed(1) + ' ' +
+            (cx - 1.4).toFixed(1) + ',' + cy.toFixed(1) + '" fill="rgba(255,224,130,0.9)"/>';
+        }
+      }
+      if (tier >= 4) {
+        specialRing += '<circle cx="32" cy="32" r="23" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>';
+      }
+    }
     return '<svg class="gem-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
       '<defs><linearGradient id="' + id + '" x1="18" y1="8" x2="46" y2="58" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0" stop-color="' + t.light + '"/><stop offset="0.46" stop-color="' + t.color + '"/><stop offset="1" stop-color="' + t.dark + '"/>' +
@@ -5603,7 +6059,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   }
   function codeChip(type, extraClass, level) {
     const t = G.GEM_TYPE[type];
-    if (!t) return '';
+    if (!t || t.isSpecial) return '';
     const showLevel = level && !t.isSpecial;
     const label = showLevel ? gemTag(type, level) : gemLetter(type);
     return '<span class="gem-code ' + (extraClass || '') + '" title="' + t.name + ' · ' + (t.en || '') + (showLevel ? ' · Lv.' + level : '') + '" ' +
@@ -5844,11 +6300,12 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       : g.level === 3 ? '第24波后升到 Lv.4 · 当前最高 3 级'
       : g.level === 2 ? '第16波后升到 Lv.3 · 当前最高 2 级'
       : '第10波后升到 Lv.2 · 当前最高 1 级';
+    if (el.statLevel) el.statLevel.title = levelHint;
     el.mineUpgrades.innerHTML =
       '<div class="upgrade-btn quality level-auto">' +
       '<span class="u-icon">◆</span><span class="u-main"><b>矿工等级 Lv.' + g.level + ' / 5</b><span>' + levelHint + '</span></span>' +
       '<span class="u-cost' + (g.level >= 5 ? ' max' : '') + '">' + (g.level >= 5 ? 'MAX' : 'AUTO') + '</span></div>' +
-      '<p class="panel-note" style="margin:6px 0 0">金币用于四个技能：射程、攻速、伤害、换位，统一 200/次。</p>';
+      '<p class="panel-note" style="margin:6px 0 0">金币用于技能：射程、攻速、伤害、换位各 200/次，重新建造 500/次。</p>';
     state.lastMineSig = boardSig();
   }
 
@@ -5960,37 +6417,60 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     });
   }
 
+  function applyTheme() {
+    const cyber = state.theme !== 'classic';
+    document.documentElement.classList.toggle('theme-cyber', cyber);
+    if (el.btnTheme) {
+      el.btnTheme.textContent = cyber ? '黑客' : '经典';
+      el.btnTheme.title = cyber ? '当前：黑客主题；点击切换经典' : '当前：经典主题；点击切换黑客';
+    }
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'classic' ? 'cyber' : 'classic';
+    try { localStorage.setItem('gemtd2_theme_v1', state.theme); } catch (e) { /* ignore */ }
+    applyTheme();
+  }
+
+  function applyRecipeCollapse() {
+    if (!el.recipePanel || !el.recipeToggle) return;
+    const collapsed = !IS_MOBILE && state.recipeCollapsed;
+    el.recipePanel.classList.toggle('collapsed', collapsed);
+    el.recipeToggle.textContent = collapsed ? '展开' : '收起';
+    el.recipeToggle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
   function updateRangeButton() {
     if (!el.btnRange) return;
     const g = state.game;
-    if (!g) { el.btnRange.disabled = true; el.btnRange.textContent = '射程 +' + G.RANGE_STEP + ' · ' + G.RANGE_COST; return; }
+    if (!g) { el.btnRange.disabled = true; el.btnRange.textContent = '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST; return; }
     const maxed = (g.rangeBonus || 0) >= G.RANGE_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.RANGE_COST;
-    el.btnRange.textContent = maxed ? '射程强化已满' : '射程 +' + G.RANGE_STEP + ' · ' + G.RANGE_COST;
+    el.btnRange.textContent = maxed ? '射程强化已满' : '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST;
     el.btnRange.disabled = !can;
-    el.btnRange.title = '全塔射程 +' + G.RANGE_STEP + '，当前 +' + (g.rangeBonus || 0).toFixed(1);
+    el.btnRange.title = '全塔射程 +' + Math.round(G.RANGE_STEP * 100) + '%，当前 +' + Math.round((g.rangeBonus || 0) * 100) + '%';
   }
 
   function updateSpeedButton() {
     if (!el.btnHaste) return;
     const g = state.game;
-    if (!g) { el.btnHaste.disabled = true; el.btnHaste.textContent = '攻速 +5% · ' + G.SPEED_COST; return; }
+    if (!g) { el.btnHaste.disabled = true; el.btnHaste.textContent = '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST; return; }
     const maxed = (g.speedBonus || 0) >= G.SPEED_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.SPEED_COST;
-    el.btnHaste.textContent = maxed ? '攻速强化已满' : '攻速 +5% · ' + G.SPEED_COST;
+    el.btnHaste.textContent = maxed ? '攻速强化已满' : '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST;
     el.btnHaste.disabled = !can;
-    el.btnHaste.title = '全塔攻速 +5%，当前 +' + Math.round((g.speedBonus || 0) * 100) + '%';
+    el.btnHaste.title = '全塔攻速 +' + Math.round(G.SPEED_STEP * 100) + '%，当前 +' + Math.round((g.speedBonus || 0) * 100) + '%';
   }
 
   function updateDamageButton() {
     if (!el.btnDamage) return;
     const g = state.game;
-    if (!g) { el.btnDamage.disabled = true; el.btnDamage.textContent = '伤害 +5% · ' + G.DAMAGE_COST; return; }
+    if (!g) { el.btnDamage.disabled = true; el.btnDamage.textContent = '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST; return; }
     const maxed = (g.damageBonus || 0) >= G.DAMAGE_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.DAMAGE_COST;
-    el.btnDamage.textContent = maxed ? '伤害强化已满' : '伤害 +5% · ' + G.DAMAGE_COST;
+    el.btnDamage.textContent = maxed ? '伤害强化已满' : '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST;
     el.btnDamage.disabled = !can;
-    el.btnDamage.title = '全塔伤害 +5%，当前 +' + Math.round((g.damageBonus || 0) * 100) + '%';
+    el.btnDamage.title = '全塔伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '%，当前 +' + Math.round((g.damageBonus || 0) * 100) + '%';
   }
 
   function buySpeedSkill() {
@@ -5999,7 +6479,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const res = G.buySpeed(g);
     if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
     logEvent('speed-upgrade', { bonus: res.speedBonus });
-    toast('全塔攻速 +5%（当前 +' + Math.round(res.speedBonus * 100) + '%）· -' + G.SPEED_COST + ' 金币', 'good');
+    toast('全塔攻速 +' + Math.round(G.SPEED_STEP * 100) + '%（当前 +' + Math.round(res.speedBonus * 100) + '%）· -' + G.SPEED_COST + ' 金币', 'good');
     Sound.play('buy');
     refreshAll();
   }
@@ -6010,9 +6490,37 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const res = G.buyDamage(g);
     if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
     logEvent('damage-upgrade', { bonus: res.damageBonus });
-    toast('全塔伤害 +5%（当前 +' + Math.round(res.damageBonus * 100) + '%）· -' + G.DAMAGE_COST + ' 金币', 'good');
+    toast('全塔伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '%（当前 +' + Math.round(res.damageBonus * 100) + '%）· -' + G.DAMAGE_COST + ' 金币', 'good');
     Sound.play('buy');
     refreshAll();
+  }
+
+  function updateRebuildButton() {
+    if (!el.btnRebuild) return;
+    const g = state.game;
+    if (!g) { el.btnRebuild.disabled = true; el.btnRebuild.textContent = '重新建造 · ' + G.REBUILD_COST; return; }
+    const can = g.phase === 'build' && g.gold >= G.REBUILD_COST;
+    el.btnRebuild.textContent = '重新建造 · ' + G.REBUILD_COST;
+    el.btnRebuild.disabled = !can;
+    el.btnRebuild.title = '清空本轮已建造原石，从第 1 颗重新开始；不产生石头';
+  }
+
+  function rebuildCurrentRound() {
+    const g = state.game;
+    if (!g) return;
+    const res = G.rebuildDraft(g);
+    if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
+    state.selectedDraftUid = null;
+    state.selectedTowerUid = null;
+    state.selectedStoneKey = null;
+    state.placingUid = null;
+    state.buildCell = null;
+    state.buildCheck = null;
+    state.lastStoneClick = null;
+    refreshAll();
+    if (IS_MOBILE) setMobileTab('draft');
+    toast('已重新开始本轮建造 · -' + res.cost + ' 金币', 'good');
+    Sound.play('dig');
   }
 
   function buyRangeSkill() {
@@ -6021,7 +6529,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const res = G.buyRange(g);
     if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
     logEvent('range-upgrade', { bonus: res.rangeBonus });
-    toast('全塔射程 +' + G.RANGE_STEP + '（当前 +' + res.rangeBonus.toFixed(1) + '）· -' + G.RANGE_COST + ' 金币', 'good');
+    toast('全塔射程 +' + Math.round(G.RANGE_STEP * 100) + '%（当前 +' + Math.round(res.rangeBonus * 100) + '%）· -' + G.RANGE_COST + ' 金币', 'good');
     Sound.play('buy');
     refreshAll();
   }
@@ -6367,7 +6875,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
           '<div class="info-stat"><span>攻速</span><b>' + (1 / stats.cooldown).toFixed(2) + '/s</b></div></div>';
       el.info.innerHTML = '<div class="info-gem-head">' + gemSVG(selDraft.type, selDraft.level, 40) +
         '<div><div class="name">' + codeChip(selDraft.type, '', selDraft.level) + t.name + '<span class="lv-badge">' + G.levelName(selDraft.level) + '</span></div>' +
-        '<div class="tag">原石 · 已建造' + (stats.noAttack ? ' · 辅助' : '') + '</div></div></div>' +
+        '<div class="tag">已建造' + (stats.noAttack ? ' · 辅助' : '') + '</div></div></div>' +
         statHtml +
         '<div class="info-special">' + stats.special + '</div>' +
         '<div class="info-kills"><span>' + (stats.noAttack ? '辅助光环' : (stats.targeting === 'ground' ? '仅对地' : stats.targeting === 'air' ? '仅对空' : '对地对空')) + '</span><span>' + (stats.noAttack ? '不进行普通攻击' : (stats.dmgType === 'physical' ? '物理伤害' : '魔法伤害')) + '</span></div>' +
@@ -6598,11 +7106,16 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   function updateHUD() {
     const g = state.game;
     if (!g) return;
-    setText(el.mine, g.mine.hp);
+    setText(el.mine, g.mine.hp + '/' + g.mine.maxHp);
     setText(el.gold, fmt(g.gold));
     setText(el.kills, fmt(g.stats.kills));
     setText(el.statLevel, 'Lv.' + g.level);
-    el.mineBox.classList.toggle('low', g.mine.hp <= Math.max(3, g.mine.maxHp * 0.3));
+    const lowHp = g.mine.hp <= Math.max(3, g.mine.maxHp * 0.3);
+    el.mineBox.classList.toggle('low', lowHp);
+    if (el.topHpFill) {
+      el.topHpFill.style.width = Math.max(0, Math.min(100, g.mine.hp / g.mine.maxHp * 100)) + '%';
+      el.topHpFill.parentElement.classList.toggle('low', lowHp);
+    }
     const waveDen = g.endless ? ' <span class="den">· 无尽</span>' : '<span class="den">/50</span>';
     if (el.wave.dataset.wave !== String(g.wave) || el.wave.dataset.endless !== String(!!g.endless)) {
       el.wave.innerHTML = g.wave + waveDen;
@@ -6645,6 +7158,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     updateRangeButton();
     updateSpeedButton();
     updateDamageButton();
+    updateRebuildButton();
     el.pauseVeil.classList.toggle('hidden', !state.paused || !!state.overlay || g.phase === 'over' || g.phase === 'victory');
     // 阶段标签
     let badge = '', cls = '';
@@ -7091,7 +7605,8 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const color = ty ? ty.color : '#fff';
     const isSpecial = !!ev.isSpecial || !!(ty && ty.isSpecial);
     const lv = ev.level || 1;
-    const tier = isSpecial ? 3 : (lv >= 5 ? 2 : lv >= 3 ? 1 : 0);
+    const stier = isSpecial ? Math.max(1, ty && ty.tier ? ty.tier : 1) : 0;
+    const tier = isSpecial ? Math.min(7, stier + 2) : (lv >= 5 ? 2 : lv >= 3 ? 1 : 0);
     let points = [from, to];
     if (ev.chain && ev.chain.length) points = [from].concat(ev.chain.map(function (p) { return { x: p.x * CELL, y: p.y * CELL }; }));
     const width = (ev.crit ? 2.6 : 1.8) + tier * 0.55;
@@ -7099,6 +7614,9 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     state.beams.push({ points: points, color: color, life: life, maxLife: life, width: width, jagged: ev.gemType === 'topaz', crit: !!ev.crit });
     if (tier >= 2) {
       state.beams.push({ points: points, color: color, life: life + 0.04, maxLife: life + 0.04, width: width * 2.4, jagged: false, crit: false, glow: true });
+    }
+    if (isSpecial && tier >= 5) {
+      state.beams.push({ points: points, color: C.gold, life: life + 0.07, maxLife: life + 0.07, width: width * 3.4, jagged: false, crit: false, glow: true });
     }
     if (state.beams.length > (IS_MOBILE ? 30 : 70)) state.beams.splice(0, state.beams.length - (IS_MOBILE ? 30 : 70));
     burst(from.x, from.y, color, 3 + tier * 3, 45 + tier * 38, 1.3 + tier * 0.7);
@@ -7119,9 +7637,9 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       }
     }
     if (isSpecial) {
-      addRing(to.x, to.y, 2, 28, C.gold, 0.32, 1.3);
-      addRing(from.x, from.y, 2, 22, C.gold, 0.28, 1);
-      for (let i = 0; i < 5; i++) {
+      addRing(to.x, to.y, 2, 28 + stier * 5, C.gold, 0.32, 1.3);
+      addRing(from.x, from.y, 2, 22 + stier * 4, C.gold, 0.28, 1);
+      for (let i = 0; i < 3 + stier * 2; i++) {
         const f = rand(0.1, 0.95);
         state.particles.push({
           x: from.x + (to.x - from.x) * f + rand(-4, 4), y: from.y + (to.y - from.y) * f + rand(-4, 4),
@@ -7147,15 +7665,17 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const ty = ev.gemType ? G.GEM_TYPE[ev.gemType] : null;
     const color = ty ? ty.color : '#dbeafe';
     const isSpecial = !!ev.isSpecial || !!(ty && ty.isSpecial);
+    const stier = isSpecial ? Math.max(1, ty && ty.tier ? ty.tier : 1) : 0;
     const lv = ev.level || 1;
     const big = isSpecial || lv >= 5;
     let show = false, size = 7;
     if (big) {
       const bx = ev.x * CELL, by = ev.y * CELL;
-      burst(bx, by, color, isSpecial ? 7 : 4, isSpecial ? 95 : 65, isSpecial ? 3 : 2.2);
-      addRing(bx, by, 2, isSpecial ? 28 : 18, color, 0.3, 1.3);
+      burst(bx, by, color, isSpecial ? 7 + stier * 2 : 4, isSpecial ? 95 : 65, isSpecial ? 3 : 2.2);
+      addRing(bx, by, 2, isSpecial ? 28 + stier * 5 : 18, color, 0.3, 1.3);
       if (isSpecial) {
-        addRing(bx, by, 2, 38, C.gold, 0.26, 1.1);
+        addRing(bx, by, 2, 38 + stier * 5, C.gold, 0.26, 1.1);
+        if (stier >= 3) addRing(bx, by, 2, 47 + stier * 4, C.gold, 0.18, 1);
       }
       if (state.particles.length > (IS_MOBILE ? 220 : 420)) state.particles.splice(0, state.particles.length - (IS_MOBILE ? 220 : 420));
     }
@@ -7731,8 +8251,9 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const S = CELL / 20;
     const ty = G.GEM_TYPE[type];
     const stats = G.gemStats(type, level);
+    const stier = stats.isSpecial ? Math.max(1, ty.tier || 1) : 0;
     if (opts.range) drawRange(x, y, stats.range, ty.color, opts.rangeAlpha == null ? 1 : opts.rangeAlpha);
-    const pulse = 1 + Math.sin(t * 2.1 + x * 0.03 + y * 0.05) * 0.02;
+    const pulse = 1 + Math.sin(t * 2.1 + x * 0.03 + y * 0.05) * (0.02 + stier * 0.004);
     const bob = Math.sin(t * 1.7 + x * 0.02 + y * 0.04) * 0.35;
     const r = radius * pulse;
     // 底座
@@ -7744,7 +8265,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const gy = y + bob;
     ctx.save();
     ctx.shadowColor = ty.color;
-    ctx.shadowBlur = IS_MOBILE ? (stats.isSpecial ? 6 : 0) : (stats.isSpecial ? 14 : 8 + level * 1.4);
+    ctx.shadowBlur = IS_MOBILE ? (stats.isSpecial ? 4 + stier * 2 : 0) : (stats.isSpecial ? 10 + stier * 4 : 8 + level * 1.4);
     const grad = ctx.createLinearGradient(x - r, gy - r, x + r, gy + r);
     grad.addColorStop(0, ty.light); grad.addColorStop(0.45, ty.color); grad.addColorStop(1, ty.dark);
     traceGem(x, gy, r, ty.shape);
@@ -7759,20 +8280,45 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     ctx.moveTo(x, gy - r * 0.8); ctx.lineTo(x + r * 0.32, gy - r * 0.1); ctx.lineTo(x, gy + r * 0.16); ctx.lineTo(x - r * 0.32, gy - r * 0.1); ctx.closePath();
     ctx.fillStyle = 'rgba(255,255,255,0.24)'; ctx.fill();
     if (stats.isSpecial) {
+      const ringR = r + (3.2 + (stier - 1) * 0.5) * S;
+      const shards = 3 + stier;
+      if (stier >= 3 && !IS_MOBILE) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const halo = ctx.createRadialGradient(x, y, r * 0.65, x, y, r + 8 * S);
+        halo.addColorStop(0, withAlpha(C.gold, 0.10 + stier * 0.015));
+        halo.addColorStop(1, withAlpha(C.gold, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(x, y, r + 8 * S, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
       ctx.strokeStyle = withAlpha(C.gold, 0.35 + 0.12 * Math.sin(t * 2.5));
       ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.arc(x, y, r + 2.5 * S, t * 0.9, t * 0.9 + 1.8); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,209,102,0.55)';
       ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.arc(x, y, r + 3.2 * S, 0, TAU); ctx.stroke();
-      for (let k = 0; k < 4; k++) {
-        const a = k * TAU / 4 - Math.PI / 2;
-        const px = x + Math.cos(a) * (r + 3.2 * S);
-        const py = y + Math.sin(a) * (r + 3.2 * S);
+      ctx.beginPath(); ctx.arc(x, y, ringR, 0, TAU); ctx.stroke();
+      for (let k = 0; k < shards; k++) {
+        const a = k * TAU / shards - Math.PI / 2;
+        const px = x + Math.cos(a) * ringR;
+        const py = y + Math.sin(a) * ringR;
         ctx.fillStyle = 'rgba(255,209,102,0.8)';
         ctx.beginPath();
         ctx.moveTo(px, py - 1.8); ctx.lineTo(px + 1.4, py); ctx.lineTo(px, py + 1.8); ctx.lineTo(px - 1.4, py);
         ctx.closePath(); ctx.fill();
+      }
+      if (stier >= 2) {
+        ctx.save();
+        ctx.strokeStyle = withAlpha(C.gold, 0.32);
+        ctx.lineWidth = 0.75;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.arc(x, y, ringR + 1.8 * S, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+      if (stier >= 4) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.arc(x, y, ringR + 3.2 * S, 0, TAU); ctx.stroke();
       }
     } else if (level >= 5) {
       ctx.strokeStyle = 'rgba(255,209,102,0.35)';
@@ -7792,10 +8338,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   }
 
   function gemSizeMul(type) {
-    if (type === 'giantmalachite') return 1.34;
-    if (type === 'silverknight') return 1.15;
     const t = G.GEM_TYPE[type];
-    return t && t.isSpecial ? 1.12 : 1;
+    if (!t || !t.isSpecial) return 1;
+    const power = Math.max(2, t.power || 2);
+    return 1.0 + power * 0.06;
   }
 
   function drawTowers(t) {
@@ -7819,9 +8365,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         ctx.setLineDash([2, 3]); ctx.lineDashOffset = -t * 10;
         ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
       }
-      drawGemBody(x, y, tower.type, tower.level, (7.0 + tower.level * 0.45) * (CELL / 20) * gemSizeMul(tower.type), t, {});
+      const bodyR = ((G.GEM_TYPE[tower.type] && G.GEM_TYPE[tower.type].isSpecial) ? 7.45 : (6.0 + tower.level * 0.60)) * (CELL / 20) * gemSizeMul(tower.type);
+      drawGemBody(x, y, tower.type, tower.level, bodyR, t, {});
       if (tower.type === 'giantmalachite') {
-        const rr = (7.0 + tower.level * 0.45) * (CELL / 20) * gemSizeMul(tower.type) + 3;
+        const rr = bodyR + 3;
         ctx.save();
         ctx.strokeStyle = 'rgba(190,242,100,0.7)';
         ctx.lineWidth = 1.5;
@@ -7841,7 +8388,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
         ctx.restore();
       }
       if (tower.type === 'silverknight') {
-        const rr = (7.0 + tower.level * 0.45) * (CELL / 20) * gemSizeMul(tower.type) + 3;
+        const rr = bodyR + 3;
         ctx.save();
         ctx.strokeStyle = 'rgba(255,209,102,0.8)';
         ctx.lineWidth = 1.4;
@@ -7890,7 +8437,7 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
       ctx.moveTo(x, y - 12); ctx.lineTo(x + 2.4, y - 9.5); ctx.lineTo(x, y - 7); ctx.lineTo(x - 2.4, y - 9.5);
       ctx.closePath(); ctx.fill();
       ctx.restore();
-      drawGemBody(x, y, d.type, d.level, (6.2 + d.level * 0.4) * (CELL / 20), t, {});
+      drawGemBody(x, y, d.type, d.level, (5.7 + d.level * 0.55) * (CELL / 20), t, {});
     }
   }
 
@@ -8172,9 +8719,9 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     const d = draftAt(state.hover.x, state.hover.y);
     const s = stoneAt(state.hover.x, state.hover.y);
     let text = '';
-    if (t) text = gemTag(t.type, t.level) + ' ' + G.GEM_TYPE[t.type].name + (G.GEM_TYPE[t.type].isSpecial ? '' : ' ' + G.levelName(t.level));
-    else if (d) text = gemTag(d.type, d.level) + ' ' + G.GEM_TYPE[d.type].name + ' 原石';
-    else if (s) text = gemTag(s.type, s.level) + ' 石化 · ' + G.GEM_TYPE[s.type].name + (G.GEM_TYPE[s.type].isSpecial ? '' : ' ' + G.levelName(s.level));
+    if (t) text = (G.GEM_TYPE[t.type].isSpecial ? '' : gemTag(t.type, t.level) + ' ') + G.GEM_TYPE[t.type].name + (G.GEM_TYPE[t.type].isSpecial ? '' : ' ' + G.levelName(t.level));
+    else if (d) text = gemTag(d.type, d.level) + ' ' + G.GEM_TYPE[d.type].name;
+    else if (s) text = (G.GEM_TYPE[s.type].isSpecial ? '' : gemTag(s.type, s.level) + ' ') + '石化 · ' + G.GEM_TYPE[s.type].name + (G.GEM_TYPE[s.type].isSpecial ? '' : ' ' + G.levelName(s.level));
     if (!text) return;
     ctx.save();
     ctx.font = '600 ' + (7 * S) + 'px -apple-system, "PingFang SC", sans-serif';
@@ -8296,6 +8843,11 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     Sound.unlock();
     openField(state.selectedTowerUid || null);
   });
+  if (el.btnTheme) el.btnTheme.addEventListener('click', toggleTheme);
+  if (el.recipeToggle) el.recipeToggle.addEventListener('click', function () {
+    state.recipeCollapsed = !state.recipeCollapsed;
+    applyRecipeCollapse();
+  });
   if (el.recipeClose) el.recipeClose.addEventListener('click', closeMobileSheet);
   if (el.infoClose) el.infoClose.addEventListener('click', closeMobileSheet);
   document.querySelectorAll('#mobileBar [data-mtab]').forEach(function (btn) {
@@ -8315,6 +8867,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
   el.btnDamage.addEventListener('click', function () {
     Sound.unlock();
     buyDamageSkill();
+  });
+  el.btnRebuild.addEventListener('click', function () {
+    Sound.unlock();
+    rebuildCurrentRound();
   });
   el.btnSwap.addEventListener('click', function () {
     Sound.unlock();
@@ -8497,7 +9053,10 @@ html.is-mobile .draft-panel.mobile-active .draft-grid { flex: 0 0 auto; }
     state.speed = SPEEDS.indexOf(savedSpeed) >= 0 ? savedSpeed : 2;
     state.introDiff = 'normal';
     state.introDiffTouched = false;
+    try { state.theme = localStorage.getItem('gemtd2_theme_v1') === 'classic' ? 'classic' : 'cyber'; } catch (e) { state.theme = 'cyber'; }
+    applyTheme();
     buildCodex();
+    applyRecipeCollapse();
     renderBest();
     el.intro.classList.add('hidden');
     el.help.classList.add('hidden');
