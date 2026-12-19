@@ -2675,7 +2675,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
 
     <div class="top-actions">
       <button id="btnWave" class="btn primary wave-btn" disabled>先选择留存</button>
-      <button id="btnSpeed" class="btn icon" title="游戏速度 (1×/2.5×/5×)">1×</button>
+      <button id="btnSpeed" class="btn icon" title="游戏速度 (1×/2×/3×/4×/5×)">1×</button>
       <button id="btnPause" class="btn icon" title="暂停 (P)">❚❚</button>
       <button id="btnSound" class="btn icon" title="声音 (M，默认静音)">🔊</button>
       <button id="btnLog" class="btn icon" title="运行日志 (F2)">▤</button>
@@ -2698,7 +2698,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
         <div id="waveInfo" class="wave-info"></div>
         <div class="hints">
           <span><kbd>空格</kbd>暂停</span>
-          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>速度</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd>速度</span>
           <span><kbd>Esc</kbd>取消</span>
         </div>
       </div>
@@ -2866,7 +2866,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
         <div class="keys">
           <span><kbd>空格</kbd>暂停（建造结束后自动开波）</span>
           <span><kbd>P</kbd>暂停</span>
-          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>游戏速度（1×/2.5×/5×）</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd>游戏速度（1×/2×/3×/4×/5×）</span>
           <span><kbd>M</kbd>声音开关（含 BGM）</span>
           <span><kbd>B</kbd>建造 / <kbd>Delete</kbd>挖旧石头 / <kbd>Esc</kbd>取消建造位置 / 关闭窗口</span>
         </div>
@@ -6027,7 +6027,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
 
   const CELL = 31;
   const FIXED_SCALE = 0.74;
-  const SPEEDS = [2, 5, 10];
+  const SPEEDS = [2, 4, 6, 8, 10];
   // 光束类塔：保持激光/闪电；其余塔发射各自的弹体
   const BEAM_TYPES = {
     silver: 1, silverknight: 1, quartz: 1,
@@ -8188,7 +8188,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     state.acc = 0;
     try { localStorage.setItem('gemtd2_speed', String(v)); } catch (e) { /* ignore */ }
     updateHUD();
-    toast('游戏速度 ' + v + '×');
+    toast('游戏速度 ' + speedLabel(v));
     Sound.play('click');
   }
   function toggleSound() {
@@ -9973,7 +9973,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       if (!typing && state.selectedStoneKey) { e.preventDefault(); removeSelectedStone(); }
     } else if (e.key === 'p' || e.key === 'P') { if (!typing) togglePause(); }
-    else if (e.key === '1' || e.key === '2' || e.key === '3') setSpeed(SPEEDS[Number(e.key) - 1]);
+    else if (e.key >= '1' && e.key <= '5' && e.key.length === 1) setSpeed(SPEEDS[Number(e.key) - 1]);
     else if (e.key === 'm' || e.key === 'M') toggleSound();
   });
 
