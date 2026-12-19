@@ -2566,7 +2566,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     max-width: none;
   }
   html:not(.is-mobile) #game { width: 100%; max-width: none; }
-  html:not(.is-mobile) .sidebar { height: auto; min-height: 0; }
+  html:not(.is-mobile) .sidebar { height: min(900px, calc(100vh - 80px)); min-height: 0; }
   html:not(.is-mobile) .stage-wrap { min-width: 0; }
 }
 
@@ -2666,11 +2666,11 @@ html.theme-cyber .panel-note { color: #8fa27d; }
         <div class="draft-actions">
           <button id="btnBuild" class="btn primary build-btn" disabled>先选择空地</button>
           <button id="btnField" class="btn field-btn" disabled>场上合成</button>
-          <button id="btnRange" class="btn range-btn" disabled>射程 +25% · 200</button>
-          <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 200</button>
-          <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 200</button>
-          <button id="btnRebuild" class="btn range-btn" disabled>重新建造 · 500</button>
-          <button id="btnSwap" class="btn swap-btn" disabled>换位 · 200</button>
+          <button id="btnRange" class="btn range-btn" disabled>射程 +10% · 200 金币</button>
+          <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 200 金币</button>
+          <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 200 金币</button>
+          <button id="btnRebuild" class="btn range-btn" disabled>重新建造 · 500 金币</button>
+          <button id="btnSwap" class="btn swap-btn" disabled>换位 · 200 金币</button>
         </div>
         <p class="panel-note" id="draftNote">每波 5 次建造。双击空地直接建造；也可以单击空地后点「建造」。原石类型随机，5 颗建成后留 1 颗，其余 4 颗石化。</p>
         <p class="code-legend"><b>R</b>红 <b>Y</b>黄 <b>D</b>钻 <b>B</b>蓝 <b>G</b>翡 <b>Q</b>紫 <b>P</b>海 <b>E</b>蛋</p>
@@ -2776,7 +2776,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
         <p><strong>场上旧塔的合成走独立的「场上合成」</strong>：只提供特殊配方，不提供同类型合并；同类型二合一/四合一只能在当前回合新建的 5 颗里做。场上已有的 4 个同名塔不会进化（例如场上 4 个 P3 不能变 P5）。</p>
         <p><strong>重新建造</strong>：500 金币，只能在本轮建造阶段使用。清空本轮已经建造但还没留存的全部原石，建造次数重置为 5 次，从第 1 颗重新开始；已建造的原石直接消失，不产生石头，场上已留存的塔不会消失。</p>
         <p><strong>换位技能</strong>：200 金币/次。点「换位」后可以选两颗已留存塔互换，或选一颗好宝石（场上塔或本轮原石）和一颗废石头互换；阻挡格不变，也不占用本轮留存。</p>
-        <p><strong>强化技能</strong>：射程 200 金币/次（+25%，最高 +125%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。</p>
+        <p><strong>强化技能</strong>：射程 200 金币/次（+10%，最高 +50%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。</p>
         <div id="gemCodex" class="gem-codex"></div>
       </section>
 
@@ -5254,8 +5254,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   const RANGE_COST = SKILL_COST;
   const SPEED_COST = SKILL_COST;
   const DAMAGE_COST = SKILL_COST;
-  const RANGE_STEP = 0.25;
-  const RANGE_MAX = 1.25;
+  const RANGE_STEP = 0.10;
+  const RANGE_MAX = 0.50;
   const SPEED_STEP = 0.25;
   const SPEED_MAX = 1.25;
   const DAMAGE_STEP = 0.25;
@@ -6739,7 +6739,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     const goodCount = g.board.length + g.draft.filter(function (d) { return !!d.cell; }).length;
     const hasPair = g.board.length >= 2 || (g.stones.length > 0 && goodCount > 0);
     const can = g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.SWAP_COST && hasPair;
-    el.btnSwap.textContent = '换位 · ' + G.SWAP_COST;
+    el.btnSwap.textContent = '换位 · ' + G.SWAP_COST + ' 金币';
     el.btnSwap.disabled = !can;
     el.btnSwap.classList.remove('active');
   }
@@ -6833,10 +6833,10 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   function updateRangeButton() {
     if (!el.btnRange) return;
     const g = state.game;
-    if (!g) { el.btnRange.disabled = true; el.btnRange.textContent = '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST; return; }
+    if (!g) { el.btnRange.disabled = true; el.btnRange.textContent = '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST + ' 金币'; return; }
     const maxed = (g.rangeBonus || 0) >= G.RANGE_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.RANGE_COST;
-    el.btnRange.textContent = maxed ? '射程强化已满' : '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST;
+    el.btnRange.textContent = maxed ? '射程强化已满' : '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST + ' 金币';
     el.btnRange.disabled = !can;
     el.btnRange.title = '全塔射程 +' + Math.round(G.RANGE_STEP * 100) + '%，当前 +' + Math.round((g.rangeBonus || 0) * 100) + '%';
   }
@@ -6844,10 +6844,10 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   function updateSpeedButton() {
     if (!el.btnHaste) return;
     const g = state.game;
-    if (!g) { el.btnHaste.disabled = true; el.btnHaste.textContent = '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST; return; }
+    if (!g) { el.btnHaste.disabled = true; el.btnHaste.textContent = '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST + ' 金币'; return; }
     const maxed = (g.speedBonus || 0) >= G.SPEED_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.SPEED_COST;
-    el.btnHaste.textContent = maxed ? '攻速强化已满' : '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST;
+    el.btnHaste.textContent = maxed ? '攻速强化已满' : '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST + ' 金币';
     el.btnHaste.disabled = !can;
     el.btnHaste.title = '全塔攻速 +' + Math.round(G.SPEED_STEP * 100) + '%，当前 +' + Math.round((g.speedBonus || 0) * 100) + '%';
   }
@@ -6855,10 +6855,10 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   function updateDamageButton() {
     if (!el.btnDamage) return;
     const g = state.game;
-    if (!g) { el.btnDamage.disabled = true; el.btnDamage.textContent = '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST; return; }
+    if (!g) { el.btnDamage.disabled = true; el.btnDamage.textContent = '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST + ' 金币'; return; }
     const maxed = (g.damageBonus || 0) >= G.DAMAGE_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.DAMAGE_COST;
-    el.btnDamage.textContent = maxed ? '伤害强化已满' : '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST;
+    el.btnDamage.textContent = maxed ? '伤害强化已满' : '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST + ' 金币';
     el.btnDamage.disabled = !can;
     el.btnDamage.title = '全塔伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '%，当前 +' + Math.round((g.damageBonus || 0) * 100) + '%';
   }
@@ -6888,9 +6888,9 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   function updateRebuildButton() {
     if (!el.btnRebuild) return;
     const g = state.game;
-    if (!g) { el.btnRebuild.disabled = true; el.btnRebuild.textContent = '重新建造 · ' + G.REBUILD_COST; return; }
+    if (!g) { el.btnRebuild.disabled = true; el.btnRebuild.textContent = '重新建造 · ' + G.REBUILD_COST + ' 金币'; return; }
     const can = g.phase === 'build' && g.gold >= G.REBUILD_COST;
-    el.btnRebuild.textContent = '重新建造 · ' + G.REBUILD_COST;
+    el.btnRebuild.textContent = '重新建造 · ' + G.REBUILD_COST + ' 金币';
     el.btnRebuild.disabled = !can;
     el.btnRebuild.title = '清空本轮已建造原石，从第 1 颗重新开始；不产生石头';
   }
