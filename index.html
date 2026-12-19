@@ -2634,6 +2634,16 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
 .save-keep-board .save-downgrade { width: 100%; }
 .save-keep-spacer { display: block; }
 
+html:not(.is-mobile) .draft-actions .btn {
+  white-space: pre-line;
+  line-height: 1.28;
+}
+
+html:not(.is-mobile) .draft-actions .btn { white-space: nowrap; }
+html:not(.is-mobile) .draft-actions #btnRange,
+html:not(.is-mobile) .draft-actions #btnHaste,
+html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
+
 </style>
 <script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 <!-- GTMD local build pipeline test 2026-12-14 -->
@@ -2841,7 +2851,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
         <p><strong>降级并留存</strong>：5 颗建完后，每颗 2 级以上的原石下方有「↓ 200 金币」按钮，金币足够时点一下直接降 1 级并留存，不必先选中；金币不足时按钮置灰。</p>
         <p><strong>重新建造</strong>：500 金币，只能在本轮建造阶段使用。清空本轮已经建造但还没留存的全部原石，建造次数重置为 5 次，从第 1 颗重新开始；已建造的原石直接消失，不产生石头，场上已留存的塔不会消失。</p>
         <p><strong>换位技能</strong>：200 金币/次。点「换位」后可以选两颗已留存塔互换，或选一颗好宝石（场上塔或本轮原石）和一颗废石头互换；阻挡格不变，也不占用本轮留存。</p>
-        <p><strong>强化技能</strong>：射程 200 金币/次（+10%，最高 +50%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。</p>
+        <p><strong>强化技能</strong>：射程 200 金币/次（+10%，最高 +50%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。每个强化按钮会显示当前等级（例如 Lv.2/5），满级显示「已满级」。</p>
         <div id="gemCodex" class="gem-codex"></div>
       </section>
 
@@ -6077,6 +6087,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     game: null,
     selectedDraftUid: null,
     keepConfirmUid: null,
+    keepConfirmTimer: null,
     selectedTowerUid: null,
     selectedStoneKey: null,
     buildCell: null,
@@ -6138,6 +6149,10 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
   // ---------- 工具 ----------
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function speedLabel(v) { return (v / 2) + '×'; }
+  function clearKeepConfirm() {
+    if (state.keepConfirmTimer) { clearTimeout(state.keepConfirmTimer); state.keepConfirmTimer = null; }
+    state.keepConfirmUid = null;
+  }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function withAlpha(hex, a) {
     const h = hex.replace('#', '');
@@ -6520,7 +6535,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     state.lastDesktopSelKey = '';
     if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
     state.selectedDraftUid = null;
-    state.keepConfirmUid = null;
+    clearKeepConfirm();
     state.selectedTowerUid = null;
     state.selectedStoneKey = null;
     state.buildCell = null;
@@ -6897,7 +6912,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     state.infoReturnTab = null;
     state.lastDesktopSelKey = '';
     state.selectedDraftUid = null;
-    state.keepConfirmUid = null;
+    clearKeepConfirm();
     state.selectedTowerUid = null;
     state.selectedStoneKey = null;
     if (IS_MOBILE) setMobileTab('draft');
@@ -6926,13 +6941,19 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     state.lastDesktopSelKey = selKey;
   }
 
+  function skillButtonText(name, step, bonus, maxBonus, cost, maxed) {
+    const maxLv = Math.max(1, Math.round(maxBonus / step));
+    const lv = Math.min(maxLv, Math.max(0, Math.round((bonus || 0) / step)));
+    return name + ' Lv.' + lv + '/' + maxLv + '\n' + (maxed ? '已满级' : '+' + Math.round(step * 100) + '% · ' + cost + ' 金币');
+  }
+
   function updateRangeButton() {
     if (!el.btnRange) return;
     const g = state.game;
-    if (!g) { el.btnRange.disabled = true; el.btnRange.textContent = '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST + ' 金币'; return; }
+    if (!g) { el.btnRange.disabled = true; el.btnRange.textContent = skillButtonText('射程', G.RANGE_STEP, 0, G.RANGE_MAX, G.RANGE_COST, false); return; }
     const maxed = (g.rangeBonus || 0) >= G.RANGE_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.RANGE_COST;
-    el.btnRange.textContent = maxed ? '射程强化已满' : '射程 +' + Math.round(G.RANGE_STEP * 100) + '% · ' + G.RANGE_COST + ' 金币';
+    el.btnRange.textContent = skillButtonText('射程', G.RANGE_STEP, g.rangeBonus, G.RANGE_MAX, G.RANGE_COST, maxed);
     el.btnRange.disabled = !can;
     el.btnRange.title = '全塔射程 +' + Math.round(G.RANGE_STEP * 100) + '%，当前 +' + Math.round((g.rangeBonus || 0) * 100) + '%';
   }
@@ -6940,10 +6961,10 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
   function updateSpeedButton() {
     if (!el.btnHaste) return;
     const g = state.game;
-    if (!g) { el.btnHaste.disabled = true; el.btnHaste.textContent = '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST + ' 金币'; return; }
+    if (!g) { el.btnHaste.disabled = true; el.btnHaste.textContent = skillButtonText('攻速', G.SPEED_STEP, 0, G.SPEED_MAX, G.SPEED_COST, false); return; }
     const maxed = (g.speedBonus || 0) >= G.SPEED_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.SPEED_COST;
-    el.btnHaste.textContent = maxed ? '攻速强化已满' : '攻速 +' + Math.round(G.SPEED_STEP * 100) + '% · ' + G.SPEED_COST + ' 金币';
+    el.btnHaste.textContent = skillButtonText('攻速', G.SPEED_STEP, g.speedBonus, G.SPEED_MAX, G.SPEED_COST, maxed);
     el.btnHaste.disabled = !can;
     el.btnHaste.title = '全塔攻速 +' + Math.round(G.SPEED_STEP * 100) + '%，当前 +' + Math.round((g.speedBonus || 0) * 100) + '%';
   }
@@ -6951,10 +6972,10 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
   function updateDamageButton() {
     if (!el.btnDamage) return;
     const g = state.game;
-    if (!g) { el.btnDamage.disabled = true; el.btnDamage.textContent = '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST + ' 金币'; return; }
+    if (!g) { el.btnDamage.disabled = true; el.btnDamage.textContent = skillButtonText('伤害', G.DAMAGE_STEP, 0, G.DAMAGE_MAX, G.DAMAGE_COST, false); return; }
     const maxed = (g.damageBonus || 0) >= G.DAMAGE_MAX;
     const can = !maxed && g.phase !== 'over' && g.phase !== 'victory' && g.gold >= G.DAMAGE_COST;
-    el.btnDamage.textContent = maxed ? '伤害强化已满' : '伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '% · ' + G.DAMAGE_COST + ' 金币';
+    el.btnDamage.textContent = skillButtonText('伤害', G.DAMAGE_STEP, g.damageBonus, G.DAMAGE_MAX, G.DAMAGE_COST, maxed);
     el.btnDamage.disabled = !can;
     el.btnDamage.title = '全塔伤害 +' + Math.round(G.DAMAGE_STEP * 100) + '%，当前 +' + Math.round((g.damageBonus || 0) * 100) + '%';
   }
@@ -6997,7 +7018,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     const res = G.rebuildDraft(g);
     if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
     state.selectedDraftUid = null;
-    state.keepConfirmUid = null;
+    clearKeepConfirm();
     state.selectedTowerUid = null;
     state.selectedStoneKey = null;
     state.placingUid = null;
@@ -7792,7 +7813,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     const d = draftById(uid);
     if (!d) return;
     state.selectedDraftUid = uid;
-    state.keepConfirmUid = null;
+    clearKeepConfirm();
     state.selectedTowerUid = null;
     state.selectedStoneKey = null;
     state.placingUid = null;
@@ -7805,7 +7826,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
   function selectTower(uid) {
     state.selectedTowerUid = uid;
     state.selectedDraftUid = null;
-    state.keepConfirmUid = null;
+    clearKeepConfirm();
     state.selectedStoneKey = null;
     state.placingUid = null;
     state.buildCell = null;
@@ -7821,7 +7842,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
 
   function clearSelection() {
     state.selectedDraftUid = null;
-    state.keepConfirmUid = null;
+    clearKeepConfirm();
     state.selectedTowerUid = null;
     state.selectedStoneKey = null;
     state.placingUid = null;
@@ -8111,8 +8132,12 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     const g = state.game;
     if (!g) return;
     const opts = G.saveOptions(g, uid);
-    const m2 = opts.find(function (o) { return o.kind === 'merge2'; });
-    const m4 = opts.find(function (o) { return o.kind === 'merge4'; });
+    const merges = opts.filter(function (o) {
+      return (o.kind === 'merge2' || o.kind === 'merge4') &&
+        (o.components || []).some(function (c) { return c.uid === uid; });
+    });
+    const m2 = merges.find(function (o) { return o.kind === 'merge2'; });
+    const m4 = merges.find(function (o) { return o.kind === 'merge4'; });
     let opt = m2 || m4;
     if (m2 && m4 && m4.nextLevel > m2.nextLevel) opt = m4;
     if (!opt) { toast('没有可合并的同色宝石', 'error'); return; }
@@ -8123,6 +8148,27 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     state.placingUid = null;
     state.buildCell = null;
     state.buildCheck = null;
+    returnToBuildAfterSave();
+    refreshAll();
+    scheduleAutoWave();
+  }
+
+  function saveKeepDirect(uid) {
+    const g = state.game;
+    if (!g || g.phase !== 'build' || !G.allPlaced(g)) return;
+    const d = g.draft.find(function (x) { return x.uid === uid && x.cell; });
+    if (!d) return;
+    clearKeepConfirm();
+    const res = G.saveDraft(g, {
+      kind: 'keep', type: d.type, level: d.level, uid: d.uid,
+      anchor: { x: d.cell.x, y: d.cell.y }, category: 'keep',
+    });
+    if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
+    state.selectedDraftUid = null;
+    state.placingUid = null;
+    state.buildCell = null;
+    state.buildCheck = null;
+    state.lastStoneClick = null;
     returnToBuildAfterSave();
     refreshAll();
     scheduleAutoWave();
@@ -9850,8 +9896,9 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
       const opt = state.saveOptions[idx];
       if (saveBtn.classList.contains('save-keep') && opt && opt.kind === 'keep') {
         if (state.keepConfirmUid === opt.uid) {
-          applySave(idx);
+          saveKeepDirect(opt.uid);
         } else {
+          if (state.keepConfirmTimer) clearTimeout(state.keepConfirmTimer);
           state.selectedDraftUid = opt.uid;
           state.keepConfirmUid = opt.uid;
           state.selectedTowerUid = null;
@@ -9860,8 +9907,15 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
           state.buildCell = null;
           state.buildCheck = null;
           state.lastStoneClick = null;
+          // 先不重建卡片，保证快速双击时第二次点击仍落在同一颗石头上
+          document.querySelectorAll('.save-keep.selected').forEach(function (b) { b.classList.remove('selected'); });
+          saveBtn.classList.add('selected');
+          state.keepConfirmTimer = setTimeout(function () {
+            state.keepConfirmTimer = null;
+            if (!state.game || state.keepConfirmUid !== opt.uid) return;
+            refreshAll();
+          }, 500);
           logEvent('select-anchor', { uid: opt.uid, type: opt.type, level: opt.level });
-          refreshAll();
           const t = G.GEM_TYPE[opt.type];
           toast('已选中 ' + t.name + ' · 再点一次确认留存');
           Sound.play('click');
@@ -10013,7 +10067,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
       state.lastDesktopSelKey = '';
       if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
       state.selectedDraftUid = null;
-      state.keepConfirmUid = null;
+      clearKeepConfirm();
       state.selectedTowerUid = null;
       state.selectedStoneKey = null;
       state.buildCell = null;
