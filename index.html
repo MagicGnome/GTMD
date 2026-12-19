@@ -2447,7 +2447,7 @@ html.is-mobile #btnTheme { display: none; }
       <div class="stage-foot">
         <div id="waveInfo" class="wave-info"></div>
         <div class="hints">
-          <span><kbd>空格</kbd>开波</span>
+          <span><kbd>空格</kbd>暂停</span>
           <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>速度</span>
           <span><kbd>Esc</kbd>取消</span>
         </div>
@@ -2605,7 +2605,7 @@ html.is-mobile #btnTheme { display: none; }
       <section>
         <h3>快捷键</h3>
         <div class="keys">
-          <span><kbd>空格</kbd>开始下一波 / 暂停</span>
+          <span><kbd>空格</kbd>暂停（建造结束后自动开波）</span>
           <span><kbd>P</kbd>暂停</span>
           <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>游戏速度（1×/2.5×/5×）</span>
           <span><kbd>M</kbd>声音开关（含 BGM）</span>
@@ -4287,20 +4287,59 @@ html.is-mobile #btnTheme { display: none; }
     return dist;
   }
 
+  function centerDistance(x, y) {
+    const c = (GRID - 1) / 2;
+    return Math.hypot(x - c, y - c);
+  }
+
+  // 在所有最短路径里优先选择更靠近棋盘中心的路线
+  function centralCostMap(dist) {
+    const N = GRID * GRID;
+    let maxD = 0;
+    for (let i = 0; i < N; i++) if (dist[i] > maxD) maxD = dist[i];
+    const buckets = [];
+    for (let d = 0; d <= maxD; d++) buckets.push([]);
+    for (let i = 0; i < N; i++) if (dist[i] >= 0) buckets[dist[i]].push(i);
+    const cost = new Float64Array(N);
+    cost.fill(Infinity);
+    for (let d = 0; d <= maxD; d++) {
+      const bucket = buckets[d];
+      for (let k = 0; k < bucket.length; k++) {
+        const i = bucket[k];
+        const x = i % GRID, y = (i / GRID) | 0;
+        if (d === 0) { cost[i] = centerDistance(x, y); continue; }
+        let best = Infinity;
+        for (let dir = 0; dir < DIRS.length; dir++) {
+          const nx = x + DIRS[dir][0], ny = y + DIRS[dir][1];
+          if (!inBounds(nx, ny)) continue;
+          const ni = idx(nx, ny);
+          if (dist[ni] === d - 1 && cost[ni] < best) best = cost[ni];
+        }
+        cost[i] = best < Infinity ? best + centerDistance(x, y) : Infinity;
+      }
+    }
+    return cost;
+  }
+
   function tracePath(start, end, dist) {
+    const centerCost = centralCostMap(dist);
     const out = [];
     let cx = start.x, cy = start.y;
     let guard = 0;
     while (guard++ < GRID * GRID + 5) {
       out.push({ x: cx, y: cy });
       if (cx === end.x && cy === end.y) break;
-      let best = null, bestD = dist[idx(cx, cy)];
-      if (bestD < 0) break;
+      const curD = dist[idx(cx, cy)];
+      if (curD < 0) break;
+      let best = null, bestCost = Infinity;
       for (let d = 0; d < DIRS.length; d++) {
         const nx = cx + DIRS[d][0], ny = cy + DIRS[d][1];
         if (!inBounds(nx, ny)) continue;
-        const nd = dist[idx(nx, ny)];
-        if (nd >= 0 && nd < bestD) { bestD = nd; best = { x: nx, y: ny }; }
+        const ni = idx(nx, ny);
+        if (dist[ni] === curD - 1 && centerCost[ni] < bestCost - 1e-9) {
+          bestCost = centerCost[ni];
+          best = { x: nx, y: ny };
+        }
       }
       if (!best) break;
       cx = best.x; cy = best.y;
@@ -5573,6 +5612,81 @@ html.is-mobile #btnTheme { display: none; }
     return made;
   }
 
+  // 载入测试场景：石墙、塔位、金币/波次等由场景数据指定
+  function applyScenario(gd, scenario) {
+    if (!gd || !scenario) return { ok: false, reason: '场景数据为空' };
+    gd.grid = new Uint8Array(GRID * GRID);
+    for (let i = 0; i < WAYPOINTS.length; i++) {
+      gd.grid[idx(WAYPOINTS[i].x, WAYPOINTS[i].y)] = 3;
+    }
+    gd.board = [];
+    gd.stones = [];
+    gd.draft = [];
+    gd.savedTower = null;
+    gd.buildsLeft = DRAFT_SIZE;
+    gd.selectedDraftUid = null;
+    gd.phase = 'build';
+    gd.wave = scenario.wave || 1;
+    gd.level = scenario.level || 5;
+    gd.gold = scenario.gold == null ? 1000 : scenario.gold;
+    gd.mine.hp = scenario.mine == null ? 30 : scenario.mine;
+    gd.mine.maxHp = scenario.mine == null ? 30 : scenario.mine;
+    gd.endless = false;
+    gd.creeps = [];
+    gd.spawnQueue = [];
+    gd.spawnTimer = 0;
+    gd.waveTotal = 0;
+    gd.events = [];
+    gd.uid = 0;
+    gd.stats = {
+      kills: 0, leaks: 0, damage: 0, goldEarned: 0, placed: 0,
+      merges: 0, specials: 0, tianming: 0, bestLevel: 1,
+      wavesStarted: 0, wavesCleared: 0, endWave: 0,
+    };
+    gd.draftVersion++;
+    const towers = Array.isArray(scenario.towers) ? scenario.towers : [];
+    let specials = 0;
+    for (let i = 0; i < towers.length; i++) {
+      const data = towers[i];
+      const info = GEM_TYPE[data.type];
+      if (!info) continue;
+      const tx = data.x, ty = data.y;
+      if (!inBounds(tx, ty) || isWaypointCell(tx, ty) || gd.grid[idx(tx, ty)] !== 0) continue;
+      const level = info.isSpecial ? 1 : Math.max(1, Math.min(MAX_LEVEL, data.level || 1));
+      gd.grid[idx(tx, ty)] = 1;
+      gd.board.push({
+        uid: ++gd.uid, type: data.type, level: level, isSpecial: !!info.isSpecial,
+        cell: { x: tx, y: ty }, cd: 0.35, angle: 0, recoil: 0,
+        totalDamage: 0, kills: 0, shots: 0, haste: 0,
+      });
+      if (info.isSpecial) specials++;
+      gd.stats.bestLevel = Math.max(gd.stats.bestLevel, level);
+    }
+    const stones = Array.isArray(scenario.stones) ? scenario.stones : [];
+    for (let i = 0; i < stones.length; i++) {
+      const st = stones[i];
+      const x = Array.isArray(st) ? st[0] : st.x;
+      const y = Array.isArray(st) ? st[1] : st.y;
+      if (!inBounds(x, y) || isWaypointCell(x, y) || gd.grid[idx(x, y)] !== 0) continue;
+      gd.grid[idx(x, y)] = 2;
+      gd.stones.push({ uid: ++gd.uid, type: 'diamond', level: 1, x: x, y: y });
+    }
+    gd.stats.specials = specials;
+    gd.stats.placed = gd.board.length;
+    if (scenario.rangeBonus != null) gd.rangeBonus = scenario.rangeBonus;
+    if (scenario.speedBonus != null) gd.speedBonus = scenario.speedBonus;
+    if (scenario.damageBonus != null) gd.damageBonus = scenario.damageBonus;
+    recomputeRoutes(gd);
+    recomputeHaste(gd);
+    return { ok: true, towers: gd.board.length, stones: gd.stones.length, specials: specials };
+  }
+
+  function createScenario(scenario, opts) {
+    const gd = createGame(opts || {});
+    applyScenario(gd, scenario);
+    return gd;
+  }
+
   function continueEndless(gd) {
     if (gd.phase !== 'victory' || gd.endless) return { ok: false, reason: '现在不能继续' };
     gd.endless = true;
@@ -5597,7 +5711,7 @@ html.is-mobile #btnTheme { display: none; }
     QUALITY_COSTS: QUALITY_COSTS, PERFECT_COSTS: PERFECT_COSTS, POWER_COSTS: POWER_COSTS,
     SWAP_COST: SWAP_COST, RANGE_COST: RANGE_COST, SPEED_COST: SPEED_COST, DAMAGE_COST: DAMAGE_COST,
     SKILL_COST: SKILL_COST, DOWNGRADE_COST: DOWNGRADE_COST, REBUILD_COST: REBUILD_COST, RANGE_STEP: RANGE_STEP, RANGE_MAX: RANGE_MAX, SPEED_STEP: SPEED_STEP, SPEED_MAX: SPEED_MAX, DAMAGE_STEP: DAMAGE_STEP, DAMAGE_MAX: DAMAGE_MAX,
-    createGame: createGame, update: update, startWave: startWave,
+    createGame: createGame, createScenario: createScenario, applyScenario: applyScenario, update: update, startWave: startWave,
     placementCheck: placementCheck, buildRandom: buildRandom, removeStone: removeStone, rollGem: rollGem, placeDraft: placeDraft, pickUpDraft: pickUpDraft,
     downgradeDraft: downgradeDraft, allPlaced: allPlaced, placedDrafts: placedDrafts,
     saveOptions: saveOptions, saveDraft: saveDraft, findSpecial: findSpecial, findSpecials: findSpecials,
@@ -6090,7 +6204,26 @@ html.is-mobile #btnTheme { display: none; }
     }).join(' + ');
   }
 
+  const AUTO_WAVE_DELAY = 400;
+  let autoWaveTimer = null;
+
+  function cancelAutoWave() {
+    if (autoWaveTimer) { clearTimeout(autoWaveTimer); autoWaveTimer = null; }
+  }
+
+  function scheduleAutoWave() {
+    cancelAutoWave();
+    if (!state.game || state.game.phase !== 'ready') return;
+    autoWaveTimer = setTimeout(function () {
+      autoWaveTimer = null;
+      if (!state.game || state.game.phase !== 'ready') return;
+      if (state.overlay) return;
+      tryStartWave();
+    }, AUTO_WAVE_DELAY);
+  }
+
   function newGame(diffId, seed) {
+    cancelAutoWave();
     Sound.unlock();
     if (IS_MOBILE) closeMobileSheet();
     state.game = G.createGame({ difficulty: diffId || 'normal', seed: seed });
@@ -6332,7 +6465,7 @@ html.is-mobile #btnTheme { display: none; }
     el.draftGrid.innerHTML = html;
     let note;
     if (g.phase === 'wave') note = '战斗阶段 · 下一波会重新获得 5 次建造';
-    else if (g.phase === 'ready') note = '本轮已完成建造，准备开波';
+    else if (g.phase === 'ready') note = '本轮建造结束，自动开波';
     else if (g.buildsLeft > 0) note = '已建造 ' + built + ' / 5。双击空地直接建造；或单击选中后点「建造」。';
     else note = '5 颗原石已全部揭晓。选择留下 1 颗，或看看有没有特殊配方。';
     el.draftNote.textContent = note;
@@ -6726,8 +6859,7 @@ html.is-mobile #btnTheme { display: none; }
     }
     if (g.phase === 'ready') {
       const t = g.savedTower;
-      el.saveList.innerHTML = '<div class="save-empty">已留存：<b>' + (t ? G.GEM_TYPE[t.type].name + (G.GEM_TYPE[t.type].isSpecial ? '' : ' ' + G.levelName(t.level)) : '—') + '</b><br>其余原石已石化成迷宫。' +
-        '<div style="margin-top:8px"><button class="btn primary" data-action="start" style="width:100%;padding:7px">开始第 ' + g.wave + ' 波</button></div></div>' + fieldInlineHtml(g);
+      el.saveList.innerHTML = '<div class="save-empty">已留存：<b>' + (t ? G.GEM_TYPE[t.type].name + (G.GEM_TYPE[t.type].isSpecial ? '' : ' ' + G.levelName(t.level)) : '—') + '</b><br>其余原石已石化成迷宫。<br><span class="panel-note">本轮建造结束，自动开始下一波。</span></div>' + fieldInlineHtml(g);
       state.lastSaveSig = saveSig();
       return;
     }
@@ -7526,6 +7658,7 @@ html.is-mobile #btnTheme { display: none; }
     refreshAll();
     toast('降级并留存：' + G.GEM_TYPE[res.tower.type].name + ' ' + G.levelName(res.tower.level) + ' · -' + res.cost + ' 金币', 'good');
     Sound.play('save');
+    scheduleAutoWave();
   }
 
   function applySave(idx) {
@@ -7540,9 +7673,11 @@ html.is-mobile #btnTheme { display: none; }
     state.selectedTowerUid = res.tower.uid;
     state.selectedStoneKey = null;
     refreshAll();
+    scheduleAutoWave();
   }
 
   function tryStartWave() {
+    cancelAutoWave();
     if (!state.game || state.overlay) return;
     if (state.game.phase !== 'ready') {
       if (state.game.phase === 'build') toast(G.allPlaced(state.game) ? '先选择本轮留存' : '先把 5 次建造用完', 'error');
@@ -9018,6 +9153,43 @@ html.is-mobile #btnTheme { display: none; }
       el.intro.classList.add('hidden'); el.help.classList.add('hidden'); el.end.classList.add('hidden');
       state.overlay = null;
       newGame(diff || 'normal', seed);
+    },
+    loadScenario: function (scenario) {
+      cancelAutoWave();
+      if (!scenario) return false;
+      if (IS_MOBILE) closeMobileSheet();
+      state.game = G.createScenario(scenario, { seed: Date.now() >>> 0 });
+      state.overlay = null;
+      el.intro.classList.add('hidden');
+      el.help.classList.add('hidden');
+      el.end.classList.add('hidden');
+      state.selectedDraftUid = null;
+      state.selectedTowerUid = null;
+      state.selectedStoneKey = null;
+      state.buildCell = null;
+      state.buildCheck = null;
+      state.swapMode = false;
+      state.swapGood = null;
+      state.swapStone = null;
+      state.lastStoneClick = null;
+      state.placingUid = null;
+      state.hover = null;
+      state.hoverCheck = null;
+      state.paused = false;
+      state.acc = 0;
+      state.particles.length = 0;
+      state.beams.length = 0;
+      state.floaters.length = 0;
+      state.rings.length = 0;
+      state.lastDraftSig = '';
+      state.lastBoardSig = '';
+      state.lastSaveSig = '';
+      state.lastRecipeSig = '';
+      state.lastInfoSig = '';
+      state.lastMineSig = '';
+      refreshAll();
+      logEvent('load-scenario', { name: scenario.name || '', stones: state.game.stones.length, towers: state.game.board.length });
+      return true;
     },
     give: function (gold) { state.game.gold += gold; refreshAll(); },
     simulate: function (seconds) {
