@@ -2564,7 +2564,7 @@ html.is-mobile #btnTheme { display: none; }
 
       <section>
         <h3>七个固定点与迷宫</h3>
-        <p>矿区没有固定路线，但怪物必须按 <strong>1 → 4 → 6 → 3 → 2 → 8 → 9</strong> 的顺序经过 7 个固定草丛点；地图上的 I–V 是经过顺序，I·4 表示“第一个经过的是固定点 4”。这些点都离边缘 3 格，地图上用很小的菱形标记，不会和塔混淆。怪物实际只能 <strong>上下左右移动</strong>，不会斜着走；画面会把拐角切成斜线，看起来像斜着过弯，但路线判定仍是四方向，也不会提前穿过还没轮到的固定点。按小键盘方位编号，顺序是 <strong>1 → 4 → 6 → 3 → 2 → 8 → 9</strong>（入口左上 → 左中 → 右中 → 右上 → 上中 → 下中 → 终点右下）。中央的 <strong>5 是 5×5 中央阵地</strong>，不是过点，可以自由建造。</p>
+        <p>矿区没有固定路线，但怪物必须按 <strong>入口 → 1 → 2 → 3 → 4 → 5 → 终点</strong> 的顺序经过 7 个固定草丛点。地图上直接标经过顺序 <strong>1–5</strong>，没有罗马数字，也没有额外的小键盘编号；这些点都离边缘 3 格，用很小的菱形标记，不会和塔混淆。怪物实际只能 <strong>上下左右移动</strong>，不会斜着走；画面会把拐角切成斜线，看起来像斜着过弯，但路线判定仍是四方向，也不会提前穿过还没轮到的固定点。中央的 <strong>5×5 区域是中央阵地</strong>，不是过点，可以自由建造。</p>
         <p>用石化宝石挡住近路，把路线拉长，让敌人在你的火力范围内绕圈。</p>
         <p>石头会占据格子；建造阶段可以点选旧石头并挖掉，让这一格重新空出（宝石塔不能拆）。不能完全封死任何一段固定点之间的路，否则建造会被拒绝；选中建造位置时棋盘会实时显示新的完整路线。</p>
       </section>
@@ -2682,13 +2682,9 @@ html.is-mobile #btnTheme { display: none; }
 
   const LEVEL_NAMES = ['碎裂', '破碎', '普通', '无瑕', '完美', '巨型'];
 
-  // 七个固定点：入口 + 中央 + 上中 + 右上 + 右中 + 下中 + 终点。怪物必须依次经过。
-  // 原图的固定七点，按小键盘方位编号：
-  //   1 2 3
-  //   4 5 6
-  //   7 8 9
-  // 怪物必须依次经过 1 → 4 → 6 → 3 → 2 → 8 → 9。
-  // 5（中央）是 5x5 中央阵地，不是固定过点。
+  // 七个固定点：入口 + 5 个中间固定点 + 终点。怪物按标记顺序依次经过。
+  // 顺序：入口（左上）→ 固定点 1（左中）→ 2（右中）→ 3（右上）→ 4（上中）→ 5（下中）→ 终点（右下）。
+  // 中央 5x5 是中央阵地，不是固定过点。
   const DEFAULT_STONES = [
     { x: 0, y: 11 }, { x: 1, y: 11 },
     { x: 11, y: 0 }, { x: 11, y: 1 },
@@ -2697,13 +2693,13 @@ html.is-mobile #btnTheme { display: none; }
   ];
 
   const WAYPOINTS = [
-    { x: 3, y: 3, label: '入口', type: 'spawn' },       // 1 左上
-    { x: 3, y: 11, label: '固定点 I', type: 'rune' },   // 4 左中
-    { x: 19, y: 11, label: '固定点 II', type: 'rune' }, // 6 右中
-    { x: 19, y: 3, label: '固定点 III', type: 'rune' }, // 3 右上
-    { x: 11, y: 3, label: '固定点 IV', type: 'rune' },  // 2 上中
-    { x: 11, y: 19, label: '固定点 V', type: 'rune' },  // 8 下中
-    { x: 19, y: 19, label: '终点', type: 'exit' },      // 9 右下
+    { x: 3, y: 3, label: '入口', type: 'spawn' },       // 入口（左上）
+    { x: 3, y: 11, label: '固定点 1', type: 'rune' },   // 1 左中
+    { x: 19, y: 11, label: '固定点 2', type: 'rune' }, // 2 右中
+    { x: 19, y: 3, label: '固定点 3', type: 'rune' }, // 3 右上
+    { x: 11, y: 3, label: '固定点 4', type: 'rune' },  // 4 上中
+    { x: 11, y: 19, label: '固定点 5', type: 'rune' },  // 5 下中
+    { x: 19, y: 19, label: '终点', type: 'exit' },      // 终点（右下）
   ];
 
   const DIFFICULTIES = {
@@ -4321,8 +4317,8 @@ html.is-mobile #btnTheme { display: none; }
     return cost;
   }
 
-  function tracePath(start, end, dist) {
-    const centerCost = centralCostMap(dist);
+  function tracePath(start, end, dist, precomputedCenterCost) {
+    const centerCost = precomputedCenterCost || centralCostMap(dist);
     const out = [];
     let cx = start.x, cy = start.y;
     let guard = 0;
@@ -4348,26 +4344,30 @@ html.is-mobile #btnTheme { display: none; }
   }
 
   function computeRoutes(grid) {
-    const segDists = [], segPaths = [], segValid = [];
-    const airDists = [], airPaths = [];
+    const segDists = [], segPaths = [], segValid = [], segCenters = [];
+    const airDists = [], airPaths = [], airCenters = [];
     const full = [];
     let routeValid = true;
     for (let i = 0; i < WAYPOINTS.length - 1; i++) {
       const a = WAYPOINTS[i], b = WAYPOINTS[i + 1];
       const d = bfsFrom(b, grid, false, a);
       const ok = d[idx(a.x, a.y)] >= 0;
+      const center = centralCostMap(d);
       segDists.push(d);
+      segCenters.push(center);
       segValid.push(ok);
       if (!ok) routeValid = false;
-      const p = ok ? tracePath(a, b, d) : [];
+      const p = ok ? tracePath(a, b, d, center) : [];
       segPaths.push(p);
       if (p.length) {
         if (!full.length) full.push.apply(full, p);
         else full.push.apply(full, p.slice(1));
       }
       const ad = bfsFrom(b, grid, true, a);
+      const acenter = centralCostMap(ad);
       airDists.push(ad);
-      const ap = tracePath(a, b, ad);
+      airCenters.push(acenter);
+      const ap = tracePath(a, b, ad, acenter);
       airPaths.push(ap);
     }
     const airFull = [];
@@ -4376,8 +4376,8 @@ html.is-mobile #btnTheme { display: none; }
       else airFull.push.apply(airFull, airPaths[i].slice(1));
     }
     return {
-      segDists: segDists, segPaths: segPaths, segValid: segValid,
-      routeValid: routeValid, path: full, airDists: airDists, airPath: airFull,
+      segDists: segDists, segPaths: segPaths, segValid: segValid, segCenters: segCenters,
+      routeValid: routeValid, path: full, airDists: airDists, airPath: airFull, airCenters: airCenters,
     };
   }
 
@@ -4386,9 +4386,11 @@ html.is-mobile #btnTheme { display: none; }
     gd.segDists = r.segDists;
     gd.segPaths = r.segPaths;
     gd.segValid = r.segValid;
+    gd.segCenters = r.segCenters;
     gd.routeValid = r.routeValid;
     gd.path = r.path;
     gd.airDists = r.airDists;
+    gd.airCenters = r.airCenters;
     gd.airPath = r.airPath;
     gd.pathVersion++;
   }
@@ -5239,17 +5241,20 @@ html.is-mobile #btnTheme { display: none; }
 
   function chooseNext(gd, c) {
     const dists = c.flying ? gd.airDists[c.wp] : gd.segDists[c.wp];
+    const centers = c.flying ? gd.airCenters && gd.airCenters[c.wp] : gd.segCenters && gd.segCenters[c.wp];
     if (!dists) return null;
     const curD = dists[idx(c.cx, c.cy)];
     if (c.cx === WAYPOINTS[c.wp + 1]?.x && c.cy === WAYPOINTS[c.wp + 1]?.y) return null;
-    let best = null, bestD = curD >= 0 ? curD : 9999;
+    if (curD < 0) return null;
+    let best = null, bestCost = Infinity;
     for (let d = 0; d < 4; d++) {
       const nx = c.cx + DIRS[d][0], ny = c.cy + DIRS[d][1];
       if (!inBounds(nx, ny)) continue;
       const ni = idx(nx, ny);
       if (!c.flying && (gd.grid[ni] === 1 || gd.grid[ni] === 2)) continue;
-      const nd = dists[ni];
-      if (nd >= 0 && nd < bestD) { bestD = nd; best = { x: nx, y: ny }; }
+      if (dists[ni] !== curD - 1) continue;
+      const cost = centers ? centers[ni] : 0;
+      if (!best || cost < bestCost - 1e-9) { bestCost = cost; best = { x: nx, y: ny }; }
     }
     if (best) c.target = best;
     return best;
@@ -5575,8 +5580,8 @@ html.is-mobile #btnTheme { display: none; }
       grid: new Uint8Array(GRID * GRID),
       draft: [], selectedDraftUid: null, draftVersion: 0,
       board: [], stones: [], savedTower: null,
-      segDists: [], segPaths: [], segValid: [], routeValid: false,
-      path: [], airDists: [], airPath: [],
+      segDists: [], segPaths: [], segValid: [], segCenters: [], routeValid: false,
+      path: [], airDists: [], airPath: [], airCenters: [],
       pathVersion: 0,
       creeps: [], spawnQueue: [], spawnTimer: 0, waveTotal: 0,
       airWave: false, waveStartTime: 0,
@@ -5712,7 +5717,7 @@ html.is-mobile #btnTheme { display: none; }
     SWAP_COST: SWAP_COST, RANGE_COST: RANGE_COST, SPEED_COST: SPEED_COST, DAMAGE_COST: DAMAGE_COST,
     SKILL_COST: SKILL_COST, DOWNGRADE_COST: DOWNGRADE_COST, REBUILD_COST: REBUILD_COST, RANGE_STEP: RANGE_STEP, RANGE_MAX: RANGE_MAX, SPEED_STEP: SPEED_STEP, SPEED_MAX: SPEED_MAX, DAMAGE_STEP: DAMAGE_STEP, DAMAGE_MAX: DAMAGE_MAX,
     createGame: createGame, createScenario: createScenario, applyScenario: applyScenario, update: update, startWave: startWave,
-    placementCheck: placementCheck, buildRandom: buildRandom, removeStone: removeStone, rollGem: rollGem, placeDraft: placeDraft, pickUpDraft: pickUpDraft,
+    placementCheck: placementCheck, buildRandom: buildRandom, removeStone: removeStone, rollGem: rollGem, placeDraft: placeDraft, pickUpDraft: pickUpDraft, chooseNext: chooseNext,
     downgradeDraft: downgradeDraft, allPlaced: allPlaced, placedDrafts: placedDrafts,
     saveOptions: saveOptions, saveDraft: saveDraft, findSpecial: findSpecial, findSpecials: findSpecials,
     fieldOptions: fieldOptions, combineField: combineField, swapGemWithStone: swapGemWithStone, swapUnits: swapUnits, applyNaturalMimic: applyNaturalMimic,
@@ -8144,12 +8149,13 @@ html.is-mobile #btnTheme { display: none; }
     if (pts.length < 2) return;
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.setLineDash([2, 10]);
+    ctx.lineDashOffset = -t * 14;
+    ctx.strokeStyle = 'rgba(125,211,252,0.20)';
+    ctx.lineWidth = 1.15;
     polyline(pts);
-    ctx.shadowColor = 'rgba(56,189,248,0.42)';
-    ctx.shadowBlur = 5;
-    ctx.strokeStyle = 'rgba(125,211,252,0.5)';
-    ctx.lineWidth = 2.4;
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
   }
 
@@ -8255,7 +8261,7 @@ html.is-mobile #btnTheme { display: none; }
       ctx.fillStyle = 'rgba(4,12,20,0.7)';
       ctx.beginPath(); ctx.arc(cx, cy, 0.9, 0, TAU); ctx.fill();
       // 小标签
-      const text = isStart ? '入口' : isEnd ? '终点' : ['I', 'II', 'III', 'IV', 'V'][i - 1] + ' · ' + ['4', '6', '3', '2', '8'][i - 1];
+      const text = isStart ? '入口' : isEnd ? '终点' : String(i);
       ctx.font = '600 7px -apple-system, "PingFang SC", sans-serif';
       const tw = ctx.measureText(text).width + 6;
       const ty = cy + 7;
