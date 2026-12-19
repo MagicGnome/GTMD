@@ -2572,6 +2572,33 @@ html.theme-cyber .panel-note { color: #8fa27d; }
 
 html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !important; }
 
+.save-keep-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.save-keep-cell .save-keep { width: 100%; flex: 1 1 auto; }
+.save-downgrade {
+  appearance: none;
+  width: 100%;
+  padding: 2px 1px;
+  border: 1px solid rgba(255, 209, 102, 0.32);
+  border-radius: 4px;
+  background: rgba(255, 209, 102, 0.06);
+  color: var(--gold);
+  font: 700 9px/1.25 var(--font);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.save-downgrade:hover:not(:disabled) {
+  background: rgba(255, 209, 102, 0.16);
+  border-color: var(--gold);
+}
+.save-downgrade:disabled { opacity: 0.32; cursor: not-allowed; }
+
 </style>
 <script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 <!-- GTMD local build pipeline test 2026-12-14 -->
@@ -2776,6 +2803,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
         <h3>特殊宝石与“天命”</h3>
         <p>本轮建成的 5 颗如果刚好满足配方，可以直接把配方要求的材料合成特殊宝石（例如白银 <strong>B1+Y1+D1</strong>，黄金 <strong>P5+P4+D2</strong>，可能有同类型不同等级）。特殊合成塔没有等级；<br>特殊塔还能在场上继续进阶：<strong>白银骑士 = 白银 + Q2 + R3</strong>，<strong>巨大的孔雀石 = 孔雀石 + D2 + Y3</strong>，<strong>血红火山 = 星彩 + P3 + R4</strong>（范围灼烧），<strong>深海珍珠 = Q4 + D4 + E2</strong>。本轮留存只处理<strong>全来自本轮 5 颗</strong>的配方，三颗全本轮时标记为 <strong>“天命”</strong>。</p>
         <p><strong>场上旧塔的合成走独立的「场上合成」</strong>：只提供特殊配方，不提供同类型合并；同类型二合一/四合一只能在当前回合新建的 5 颗里做。场上已有的 4 个同名塔不会进化（例如场上 4 个 P3 不能变 P5）。<br>点选场上的塔时，右侧「情报」页会直接显示它能参与的合成配方，点一下即可合成；石化宝石只作为墙，不能参与场上合成。每波结束进入新的建造阶段时，可参与特殊合成的场塔会短暂亮起底框作为提示。10/20 波 BOSS 血量已加强。</p>
+        <p><strong>降级并留存</strong>：5 颗建完后，每颗 2 级以上的原石下方有「↓ 200 金币」按钮，金币足够时点一下直接降 1 级并留存，不必先选中；金币不足时按钮置灰。</p>
         <p><strong>重新建造</strong>：500 金币，只能在本轮建造阶段使用。清空本轮已经建造但还没留存的全部原石，建造次数重置为 5 次，从第 1 颗重新开始；已建造的原石直接消失，不产生石头，场上已留存的塔不会消失。</p>
         <p><strong>换位技能</strong>：200 金币/次。点「换位」后可以选两颗已留存塔互换，或选一颗好宝石（场上塔或本轮原石）和一颗废石头互换；阻挡格不变，也不占用本轮留存。</p>
         <p><strong>强化技能</strong>：射程 200 金币/次（+10%，最高 +50%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。</p>
@@ -6648,7 +6676,7 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     const g = state.game;
     return g.phase + '|' + (G.allPlaced(g) ? '1' : '0') + '|' + (state.selectedDraftUid || '') + '|' +
       g.draft.map(function (d) { return d.type + d.level + (d.cell ? '1' : '0'); }).join(',') + '|' +
-      g.board.map(function (t) { return t.type + t.level; }).join(',');
+      g.board.map(function (t) { return t.type + t.level; }).join(',') + '|' + (g.gold >= G.DOWNGRADE_COST ? '1' : '0');
   }
 
   function buildMine() {
@@ -7180,10 +7208,15 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
         list.forEach(function (o) {
           const idx = options.indexOf(o);
           const t = G.GEM_TYPE[o.type];
-          html += '<button class="save-keep' + (state.selectedDraftUid === o.uid ? ' selected' : '') + '" data-save="' + idx + '">' +
+          const canDown = o.level > 1;
+          const afford = g.gold >= G.DOWNGRADE_COST;
+          html += '<div class="save-keep-cell">' +
+            '<button class="save-keep' + (state.selectedDraftUid === o.uid ? ' selected' : '') + '" data-save="' + idx + '">' +
             codeChip(o.type, 'k-code', o.level) +
             gemSVG(o.type, o.level, 26) +
-            '<span>' + t.name + '</span><small>' + G.levelName(o.level) + '</small><em>留下</em></button>';
+            '<span>' + t.name + '</span><small>' + G.levelName(o.level) + '</small><em>留下</em></button>' +
+            (canDown ? '<button class="save-downgrade" type="button" data-save-downgrade="' + idx + '"' + (afford ? '' : ' disabled') + ' title="降一级并留存，花费 ' + G.DOWNGRADE_COST + ' 金币" aria-label="降一级并留存，花费 ' + G.DOWNGRADE_COST + ' 金币">↓ ' + G.DOWNGRADE_COST + ' 金币</button>' : '') +
+            '</div>';
         });
         html += '</div>';
       }
@@ -8005,6 +8038,19 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
       ctx.stroke();
       ctx.restore();
     }
+  }
+
+  function applySaveDowngrade(idx) {
+    const opt = state.saveOptions[idx];
+    if (!opt || opt.kind !== 'keep') return;
+    const g = state.game;
+    if (!g) return;
+    const d = g.draft.find(function (x) { return x.uid === opt.uid; });
+    if (!d) { toast('这颗原石已经不在场上了', 'error'); return; }
+    if (d.level <= 1) { toast('已经是碎裂等级，不能再降级', 'error'); return; }
+    if (g.gold < G.DOWNGRADE_COST) { toast('金币不足（降级并留存需要 ' + G.DOWNGRADE_COST + '）', 'error'); return; }
+    state.selectedDraftUid = d.uid;
+    downgradeSelected();
   }
 
   function applySave(idx) {
@@ -9704,6 +9750,8 @@ html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !im
     buyUpgrade(btn.dataset.upgrade);
   });
   el.saveList.addEventListener('click', function (e) {
+    const dgBtn = e.target.closest('[data-save-downgrade]');
+    if (dgBtn) { applySaveDowngrade(Number(dgBtn.dataset.saveDowngrade)); return; }
     const fieldBtn = e.target.closest('[data-field-inline]');
     if (fieldBtn) { applyInlineField(Number(fieldBtn.dataset.fieldInline)); return; }
     const saveBtn = e.target.closest('[data-save]');
