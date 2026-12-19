@@ -2541,7 +2541,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   to { opacity: 1; transform: translateX(0); }
 }
 @media (min-width: 1061px) {
-  html:not(.is-mobile) .sidebar > .panel.desktop-tab-active {
+  html:not(.is-mobile) .sidebar > .panel.desktop-tab-anim {
     animation: desktopPanelIn 0.18s ease-out;
   }
 }
@@ -2643,6 +2643,85 @@ html:not(.is-mobile) .draft-actions .btn { white-space: nowrap; }
 html:not(.is-mobile) .draft-actions #btnRange,
 html:not(.is-mobile) .draft-actions #btnHaste,
 html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
+
+.retain-check {
+  position: fixed;
+  z-index: 9999;
+  width: 78px;
+  height: 78px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.retain-check .rc-ring {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.65), inset 0 0 16px rgba(255, 209, 102, 0.24);
+  animation: retainRing 0.3s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+.retain-check svg {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.7));
+}
+.retain-check .rc-tick {
+  fill: none;
+  stroke: #fff7cc;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 52;
+  stroke-dashoffset: 52;
+  animation: retainTick 0.24s 0.03s ease-out forwards;
+}
+.retain-check .rc-label {
+  position: absolute;
+  bottom: -6px;
+  font: 800 10px/1 var(--font);
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  opacity: 0;
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.7);
+  animation: retainLabel 0.25s 0.08s ease-out forwards;
+}
+@keyframes retainRing {
+  0% { transform: scale(0.55); opacity: 0; }
+  45% { opacity: 1; }
+  100% { transform: scale(1.08); opacity: 0.25; }
+}
+@keyframes retainTick { to { stroke-dashoffset: 0; } }
+@keyframes retainLabel { to { opacity: 1; } }
+
+.save-upgrade-1 {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--green);
+}
+.save-upgrade-1:hover {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: var(--green);
+}
+.save-upgrade-2 {
+  border-color: rgba(103, 232, 249, 0.42);
+  background: rgba(103, 232, 249, 0.08);
+  color: var(--cyan);
+}
+.save-upgrade-2:hover {
+  background: rgba(103, 232, 249, 0.18);
+  border-color: var(--cyan);
+}
+
+html:not(.is-mobile) .draft-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
 
 </style>
 <script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
@@ -2825,7 +2904,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     <div class="help-body">
       <section>
         <h3>核心循环：5 → 1 → 4 颗石头</h3>
-        <p>每波有 <strong>5 次建造</strong>：双击空地直接建造；也可以先点空地，再点「建造」。两种方式都会随机出现一颗原石。<strong>建造之前你不知道它的类型和等级</strong>；5 颗建完后，进入留存页<strong>第一次点石头只是选中，第二次点同一颗才确认留下</strong>；留下的那颗成为宝石塔，其余 <strong>4 颗立即石化</strong>成迷宫石头。</p>
+        <p>每波有 <strong>5 次建造</strong>：双击空地直接建造；也可以先点空地，再点「建造」。两种方式都会随机出现一颗原石。<strong>建造之前你不知道它的类型和等级</strong>；5 颗建完后，进入留存页<strong>第一次点石头只是选中，第二次点同一颗才确认留下</strong>；确认后会先显示约 0.3 秒的金色对勾，再切回建造页并把该原石留下，其余 <strong>4 颗立即石化</strong>成迷宫石头。</p>
         <p>原石一旦建造就<strong>不能取回或移动</strong>，所以位置本身就是这一轮的赌注：先想好要把路线堵成什么样，再按下建造。留存一旦确认，本轮的原石和石头就固定了。建造阶段双击废石头，可以挖掉它并原地建造，消耗一次建造。</p>
         <p class="warn">建造出的原石会暂时挡路；如果它会封死通往下一个固定点的道路，建造会被拒绝。选中空位时棋盘会显示假想路线，绿色才可建造。</p>
       </section>
@@ -2839,7 +2918,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
 
       <section>
         <h3>同色合成</h3>
-        <p>本轮建成的 5 颗原石中，如果有 <strong>2 颗同类型、同等级</strong>，可以在留存时合成成 <strong>等级 +1</strong> 的宝石并留下。如果有 <strong>4 颗同类型同等级</strong>，可以四合一，直接 <strong>等级 +2</strong>。被合成/特殊合成消耗的材料不会腾空，会和其他原石一样在原地石化；只有锚点位置变成成品塔。这样 5 个原石位置始终都会被塔或石头占住。<br>留存页里每颗可同色升级的原石上方都有「↑ 升级」按钮，点一下即以该石为锚点直接合并并留存（4 颗同色会直接四合一升 2 级）。</p>
+        <p>本轮建成的 5 颗原石中，如果有 <strong>2 颗同类型、同等级</strong>，可以在留存时合成成 <strong>等级 +1</strong> 的宝石并留下。如果有 <strong>4 颗同类型同等级</strong>，可以四合一，直接 <strong>等级 +2</strong>。被合成/特殊合成消耗的材料不会腾空，会和其他原石一样在原地石化；只有锚点位置变成成品塔。这样 5 个原石位置始终都会被塔或石头占住。<br>留存页里每颗可同色升级的原石上方都有「↑ 一级」按钮（二合一升 1 级）；如果有 4 颗同色，上方会同时出现绿色「↑ 一级」和蓝色「↑ 二级」（四合一升 2 级）。点哪颗的按钮，就以该石为锚点直接合并并留存。</p>
         <p>原石品质从低到高：<strong>碎裂 → 破碎 → 普通 → 无瑕 → 完美 → 巨型</strong>。巨型只能通过合成获得。矿工等级会自动提升：Lv.1 起步，10 波后 Lv.2（最高2级），16 波后 Lv.3（最高3级），24 波后 Lv.4（最高4级），30 波后 Lv.5（最高5级）。等级只限制新建原石的上限；6级巨型仍只能靠合并。金币用于射程、攻速、伤害、换位和重新建造。</p>
         <p>简易写法是<strong>字母 + 等级数字</strong>：<strong>R1</strong> = 碎裂红宝石，<strong>B1</strong> = 碎裂蓝宝石，<strong>P5</strong> = 完美海蓝宝石，<strong>E6</strong> = 巨型蛋白石。等级数字为 <strong>1 碎裂、2 破碎、3 普通、4 无瑕、5 完美、6 巨型</strong>。</p>
       </section>
@@ -6088,6 +6167,10 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     selectedDraftUid: null,
     keepConfirmUid: null,
     keepConfirmTimer: null,
+    keepAnimating: false,
+    keepAnimToken: 0,
+    keepAnimEl: null,
+    keepAnimTimer: null,
     selectedTowerUid: null,
     selectedStoneKey: null,
     buildCell: null,
@@ -6152,6 +6235,30 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
   function clearKeepConfirm() {
     if (state.keepConfirmTimer) { clearTimeout(state.keepConfirmTimer); state.keepConfirmTimer = null; }
     state.keepConfirmUid = null;
+  }
+  function cancelRetainAnimation() {
+    if (state.keepAnimTimer) { clearTimeout(state.keepAnimTimer); state.keepAnimTimer = null; }
+    if (state.keepAnimEl) { state.keepAnimEl.remove(); state.keepAnimEl = null; }
+    state.keepAnimating = false;
+    state.keepAnimToken++;
+  }
+  function showRetainCheck(btn) {
+    let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    if (btn && btn.getBoundingClientRect) {
+      const r = btn.getBoundingClientRect();
+      cx = r.left + r.width / 2;
+      cy = r.top + r.height / 2;
+    }
+    if (state.keepAnimEl) state.keepAnimEl.remove();
+    const el = document.createElement('div');
+    el.className = 'retain-check';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.innerHTML = '<span class="rc-ring"></span><svg viewBox="0 0 64 64"><path class="rc-tick" d="M14 33 L27 45 L51 19"/></svg><span class="rc-label">已留存</span>';
+    document.body.appendChild(el);
+    state.keepAnimEl = el;
+    return el;
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function withAlpha(hex, a) {
@@ -6433,24 +6540,6 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     return { play: play, unlock: unlock, setEnabled: setEnabled, get enabled() { return enabled; } };
   })();
 
-  // ---------- 背景纹理 ----------
-  const VEINS = (function () {
-    let seed = 90210;
-    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    const arr = [];
-    for (let i = 0; i < 14; i++) {
-      const pts = [];
-      let x = rnd() * W, y = rnd() * H;
-      for (let j = 0; j < 4; j++) {
-        pts.push({ x: x, y: y });
-        x += (rnd() - 0.5) * 150;
-        y += (rnd() - 0.5) * 150;
-      }
-      arr.push(pts);
-    }
-    return arr;
-  })();
-
   // ---------- 背景星尘 ----------
   (function makeStars() {
     let seed = 20261212;
@@ -6524,6 +6613,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
 
   function newGame(diffId, seed) {
     cancelAutoWave();
+    cancelRetainAnimation();
     Sound.unlock();
     if (IS_MOBILE) closeMobileSheet();
     state.game = G.createGame({ difficulty: diffId || 'normal', seed: seed });
@@ -6792,7 +6882,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     } else if (g.buildsLeft <= 0) {
       text = '本轮 5 次建造已完成';
     } else if (!state.buildCell) {
-      text = '先选择一个空地 · 剩余 ' + g.buildsLeft + ' 次';
+      text = '选择空地 · 剩余 ' + g.buildsLeft + ' 次';
     } else if (!state.buildCheck || !state.buildCheck.ok) {
       text = '这个位置不能建造';
     } else {
@@ -6893,11 +6983,19 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     const panels = document.querySelectorAll('.sidebar > .panel');
     panels.forEach(function (p) {
       p.classList.toggle('desktop-tab-active', p.classList.contains(name + '-panel'));
+      p.classList.remove('desktop-tab-anim');
       if (opts.instant) p.classList.remove('desktop-tab-instant');
     });
     document.querySelectorAll('#desktopTabs [data-dtab]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.dtab === name);
     });
+    if (opts.animate) {
+      const activePanel = document.querySelector('.sidebar > .panel.desktop-tab-active');
+      if (activePanel) {
+        activePanel.classList.add('desktop-tab-anim');
+        setTimeout(function () { activePanel.classList.remove('desktop-tab-anim'); }, 220);
+      }
+    }
     if (opts.instant) {
       const activePanel = document.querySelector('.sidebar > .panel.desktop-tab-active');
       if (activePanel) {
@@ -7273,21 +7371,29 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
         const infos = list.map(function (o) {
           const idx = options.indexOf(o);
           const groupCount = mergeCounts[o.type + ':' + o.level] || 0;
-          const canMerge = groupCount >= 2 && o.level < G.MAX_LEVEL;
-          const canMerge4 = groupCount >= 4 && Math.min(G.MAX_LEVEL, o.level + 2) > Math.min(G.MAX_LEVEL, o.level + 1);
+          const canMerge1 = groupCount >= 2 && o.level < G.MAX_LEVEL;
+          const merge4Gain = Math.min(G.MAX_LEVEL, o.level + 2) > Math.min(G.MAX_LEVEL, o.level + 1);
+          const canMerge2 = groupCount >= 4 && merge4Gain;
           return {
-            o: o, idx: idx, groupCount: groupCount, canMerge: canMerge,
-            gain: canMerge4 ? 2 : 1, canDown: o.level > 1,
+            o: o, idx: idx, groupCount: groupCount,
+            canMerge1: canMerge1, canMerge2: canMerge2, canDown: o.level > 1,
           };
         });
-        const anyUp = infos.some(function (x) { return x.canMerge; });
+        const anyUp1 = infos.some(function (x) { return x.canMerge1; });
+        const anyUp2 = infos.some(function (x) { return x.canMerge2; });
         const anyDown = infos.some(function (x) { return x.canDown; });
         const afford = g.gold >= G.DOWNGRADE_COST;
         html += '<div class="save-keep-board">';
-        if (anyUp) {
+        if (anyUp1) {
           infos.forEach(function (x) {
-            if (!x.canMerge) { html += '<span class="save-keep-spacer" aria-hidden="true"></span>'; return; }
-            html += '<button class="save-upgrade" type="button" data-save-merge="' + x.o.uid + '" title="以这颗为锚点，同色合成升 ' + x.gain + ' 级" aria-label="以这颗为锚点，同色合成升 ' + x.gain + ' 级">↑ 升级</button>';
+            if (!x.canMerge1) { html += '<span class="save-keep-spacer" aria-hidden="true"></span>'; return; }
+            html += '<button class="save-upgrade save-upgrade-1" type="button" data-save-merge="' + x.o.uid + '" data-save-merge-level="1" title="与另一颗同色合成升 1 级（二合一）" aria-label="与另一颗同色合成升 1 级">↑ 一级</button>';
+          });
+        }
+        if (anyUp2) {
+          infos.forEach(function (x) {
+            if (!x.canMerge2) { html += '<span class="save-keep-spacer" aria-hidden="true"></span>'; return; }
+            html += '<button class="save-upgrade save-upgrade-2" type="button" data-save-merge="' + x.o.uid + '" data-save-merge-level="2" title="四颗同色四合一升 2 级" aria-label="四颗同色四合一升 2 级">↑ 二级</button>';
           });
         }
         infos.forEach(function (x) {
@@ -7335,8 +7441,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     });
     const sel = selectedDraft();
     if (sel && sel.cell) {
-      html += '<div class="anchor-note">已选中（再点一次确认留存）：<b>' + codeChip(sel.type, '', sel.level) + ' ' + G.GEM_TYPE[sel.type].name + ' ' + G.levelName(sel.level) + '</b> · ' +
-        (sel.level > 1 ? '<button class="save-btn" data-action="downgrade"' + (g.gold < G.DOWNGRADE_COST ? ' disabled' : '') + '>降级并留存 · ' + G.DOWNGRADE_COST + '金币</button>' : '') + '</div>';
+      html += '<div class="anchor-note">已选中（再点一次确认留存）：<b>' + codeChip(sel.type, '', sel.level) + ' ' + G.GEM_TYPE[sel.type].name + ' ' + G.levelName(sel.level) + '</b></div>';
     }
     html += '<div class="anchor-note">点一下选中，再点同一颗确认留存；除锚点成品外，其余原石都会在原地石化（合成材料不会消失）。' + (sel ? '' : ' 先点选一颗原石作为锚点。') + '</div>';
     html += fieldInlineHtml(g);
@@ -7422,7 +7527,6 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
         statHtml +
         '<div class="info-special">' + stats.special + '</div>' +
         '<div class="info-kills"><span>' + (stats.noAttack ? '辅助光环' : (stats.targeting === 'ground' ? '仅对地' : stats.targeting === 'air' ? '仅对空' : '对地对空')) + '</span><span>' + (stats.noAttack ? '不进行普通攻击' : (stats.dmgType === 'physical' ? '物理伤害' : '魔法伤害')) + '</span></div>' +
-        (g.phase === 'build' && G.allPlaced(g) && selDraft.cell && selDraft.level > 1 ? '<div class="info-actions"><button class="btn" data-info-action="downgrade"' + (g.gold < G.DOWNGRADE_COST ? ' disabled' : '') + '>降级并留存 · ' + G.DOWNGRADE_COST + '金币</button></div>' : '') +
         '<div class="info-actions"><button class="btn" data-info-action="deselect">取消</button></div>';
     } else if (selTower) {
       const t = G.GEM_TYPE[selTower.type];
@@ -8128,7 +8232,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     }
   }
 
-  function applyKeepMerge(uid) {
+  function applyKeepMerge(uid, level) {
     const g = state.game;
     if (!g) return;
     const opts = G.saveOptions(g, uid);
@@ -8138,8 +8242,10 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     });
     const m2 = merges.find(function (o) { return o.kind === 'merge2'; });
     const m4 = merges.find(function (o) { return o.kind === 'merge4'; });
-    let opt = m2 || m4;
-    if (m2 && m4 && m4.nextLevel > m2.nextLevel) opt = m4;
+    let opt = null;
+    if (level === 2) opt = m4;
+    else if (level === 1) opt = m2;
+    else opt = m2 || m4;
     if (!opt) { toast('没有可合并的同色宝石', 'error'); return; }
     logEvent('keep-merge-apply', { type: opt.type, level: opt.level, nextLevel: opt.nextLevel, anchor: opt.anchor });
     const res = G.saveDraft(g, opt);
@@ -8153,25 +8259,39 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     scheduleAutoWave();
   }
 
-  function saveKeepDirect(uid) {
+  function saveKeepDirect(uid, sourceBtn) {
     const g = state.game;
-    if (!g || g.phase !== 'build' || !G.allPlaced(g)) return;
+    if (!g || g.phase !== 'build' || !G.allPlaced(g) || state.keepAnimating) return;
     const d = g.draft.find(function (x) { return x.uid === uid && x.cell; });
     if (!d) return;
     clearKeepConfirm();
-    const res = G.saveDraft(g, {
-      kind: 'keep', type: d.type, level: d.level, uid: d.uid,
-      anchor: { x: d.cell.x, y: d.cell.y }, category: 'keep',
-    });
-    if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
-    state.selectedDraftUid = null;
-    state.placingUid = null;
-    state.buildCell = null;
-    state.buildCheck = null;
-    state.lastStoneClick = null;
-    returnToBuildAfterSave();
-    refreshAll();
-    scheduleAutoWave();
+    if (state.keepAnimEl) state.keepAnimEl.remove();
+    state.keepAnimating = true;
+    const token = ++state.keepAnimToken;
+    showRetainCheck(sourceBtn);
+    state.keepAnimTimer = setTimeout(function () {
+      state.keepAnimTimer = null;
+      if (token !== state.keepAnimToken || !state.keepAnimating) return;
+      if (state.keepAnimEl) { state.keepAnimEl.remove(); state.keepAnimEl = null; }
+      state.keepAnimating = false;
+      const gg = state.game;
+      if (!gg || gg.phase !== 'build' || !G.allPlaced(gg)) return;
+      const dd = gg.draft.find(function (x) { return x.uid === uid && x.cell; });
+      if (!dd) { toast('这颗原石已经不在场上了', 'error'); return; }
+      const res = G.saveDraft(gg, {
+        kind: 'keep', type: dd.type, level: dd.level, uid: dd.uid,
+        anchor: { x: dd.cell.x, y: dd.cell.y }, category: 'keep',
+      });
+      if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
+      state.selectedDraftUid = null;
+      state.placingUid = null;
+      state.buildCell = null;
+      state.buildCheck = null;
+      state.lastStoneClick = null;
+      returnToBuildAfterSave();
+      refreshAll();
+      scheduleAutoWave();
+    }, 300);
   }
 
   function applySaveDowngrade(idx) {
@@ -8582,18 +8702,6 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
       ctx.fillStyle = 'rgba(210,235,255,' + a.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
     }
-    ctx.save();
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    for (let i = 0; i < VEINS.length; i++) {
-      const pts = VEINS[i];
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
-      ctx.strokeStyle = i % 3 === 0 ? 'rgba(103,232,249,0.035)' : 'rgba(148,163,184,0.028)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    ctx.restore();
     ctx.strokeStyle = 'rgba(148,163,184,0.045)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -9837,7 +9945,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
   if (el.desktopTabs) el.desktopTabs.addEventListener('click', function (e) {
     const btn = e.target.closest('[data-dtab]');
     if (!btn) return;
-    setDesktopTab(btn.dataset.dtab, { manual: true });
+    setDesktopTab(btn.dataset.dtab, { manual: true, animate: true });
   });
   if (el.recipeToggle) el.recipeToggle.addEventListener('click', function () {
     state.recipeCollapsed = !state.recipeCollapsed;
@@ -9884,8 +9992,9 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     buyUpgrade(btn.dataset.upgrade);
   });
   el.saveList.addEventListener('click', function (e) {
+    if (state.keepAnimating) return;
     const mergeBtn = e.target.closest('[data-save-merge]');
-    if (mergeBtn) { applyKeepMerge(Number(mergeBtn.dataset.saveMerge)); return; }
+    if (mergeBtn) { applyKeepMerge(Number(mergeBtn.dataset.saveMerge), Number(mergeBtn.dataset.saveMergeLevel || 1)); return; }
     const dgBtn = e.target.closest('[data-save-downgrade]');
     if (dgBtn) { applySaveDowngrade(Number(dgBtn.dataset.saveDowngrade)); return; }
     const fieldBtn = e.target.closest('[data-field-inline]');
@@ -9896,7 +10005,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
       const opt = state.saveOptions[idx];
       if (saveBtn.classList.contains('save-keep') && opt && opt.kind === 'keep') {
         if (state.keepConfirmUid === opt.uid) {
-          saveKeepDirect(opt.uid);
+          saveKeepDirect(opt.uid, saveBtn);
         } else {
           if (state.keepConfirmTimer) clearTimeout(state.keepConfirmTimer);
           state.selectedDraftUid = opt.uid;
@@ -10054,6 +10163,7 @@ html:not(.is-mobile) .draft-actions #btnDamage { white-space: pre-line; }
     },
     loadScenario: function (scenario) {
       cancelAutoWave();
+      cancelRetainAnimation();
       if (!scenario) return false;
       if (IS_MOBILE) closeMobileSheet();
       state.game = G.createScenario(scenario, { seed: Date.now() >>> 0 });
