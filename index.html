@@ -2545,6 +2545,31 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   }
 }
 
+/* ---------- 电脑端：地图优先，隐藏非必要常驻 UI ---------- */
+@media (min-width: 1061px) {
+  html:not(.is-mobile) .brand { display: none; }
+  html:not(.is-mobile) #app { padding: 8px 16px 0; }
+  html:not(.is-mobile) .topbar {
+    gap: 10px;
+    padding: 2px 2px 6px;
+  }
+  html:not(.is-mobile) .statbar {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  html:not(.is-mobile) .stage-foot,
+  html:not(.is-mobile) .app-foot { display: none; }
+  html:not(.is-mobile) .layout {
+    grid-template-columns: min(900px, calc(100vh - 80px)) 360px;
+    gap: 14px;
+    align-items: stretch;
+    max-width: none;
+  }
+  html:not(.is-mobile) #game { width: 100%; max-width: none; }
+  html:not(.is-mobile) .sidebar { height: auto; min-height: 0; }
+  html:not(.is-mobile) .stage-wrap { min-width: 0; }
+}
+
 </style>
 <script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 <!-- GTMD local build pipeline test 2026-12-14 -->
