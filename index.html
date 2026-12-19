@@ -2384,6 +2384,167 @@ html.is-mobile #btnTheme { display: none; }
 
 .btn.theme-btn { font-size: 9px; letter-spacing: 0; }
 
+/* ---------- 电脑端：紧凑双列动作区 + 更大字号 ---------- */
+html:not(.is-mobile) .draft-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 7px;
+}
+html:not(.is-mobile) .draft-actions .btn {
+  width: 100%;
+  margin: 0;
+  min-height: 37px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+html:not(.is-mobile) .draft-actions .build-btn { min-height: 39px; font-size: 11.5px; }
+html:not(.is-mobile) .draft-actions .swap-btn { grid-column: 1 / -1; }
+html.is-mobile .draft-actions { display: flex; flex-direction: column; gap: 5px; }
+
+html:not(.is-mobile) .panel-head h2 { font-size: 13px; }
+html:not(.is-mobile) .panel-head .hint,
+html:not(.is-mobile) .panel-head .counter { font-size: 10.5px; }
+html:not(.is-mobile) .panel-note { font-size: 10px; line-height: 1.55; }
+html:not(.is-mobile) .code-legend { font-size: 9.5px; }
+html:not(.is-mobile) .btn { font-size: 13px; }
+html:not(.is-mobile) .btn.icon { font-size: 13px; }
+html:not(.is-mobile) .stat-label { font-size: 9.5px; }
+html:not(.is-mobile) .stat b { font-size: 17.5px; }
+html:not(.is-mobile) .brand-text h1 { font-size: 24px; }
+html:not(.is-mobile) .brand-text span { font-size: 9px; }
+html:not(.is-mobile) .wave-info { font-size: 11.5px; }
+html:not(.is-mobile) .hints { font-size: 9.5px; }
+html:not(.is-mobile) .draft-slot .d-name { font-size: 9.5px; }
+html:not(.is-mobile) .draft-slot .d-level { font-size: 8.5px; }
+html:not(.is-mobile) .save-card .save-main b { font-size: 10.5px; }
+html:not(.is-mobile) .save-card .save-main span { font-size: 8.5px; }
+html:not(.is-mobile) .save-card .save-btn { font-size: 8.5px; }
+html:not(.is-mobile) .recipe-row .r-main b { font-size: 10px; }
+html:not(.is-mobile) .recipe-row .r-main span { font-size: 8.5px; }
+html:not(.is-mobile) .recipe-row .r-status { font-size: 8.5px; }
+html:not(.is-mobile) .info-special { font-size: 10px; }
+html:not(.is-mobile) .info-stat span { font-size: 8.5px; }
+html:not(.is-mobile) .info-stat b { font-size: 11.5px; }
+html:not(.is-mobile) .info-gem-head .tag { font-size: 9.5px; }
+html:not(.is-mobile) .info-tip { font-size: 10px; }
+html:not(.is-mobile) .toast { font-size: 11.5px; }
+html:not(.is-mobile) .anchor-note { font-size: 8.5px; }
+
+/* ---------- 赛博朋克：更强的技术界面层次 ---------- */
+html.theme-cyber body::before {
+  background-image:
+    linear-gradient(rgba(190, 255, 70, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190, 255, 70, 0.055) 1px, transparent 1px);
+}
+html.theme-cyber .brand-text h1 { border-bottom: 1px dashed rgba(214, 255, 63, 0.35); padding-bottom: 3px; }
+html.theme-cyber .brand-text span::after { content: " // ONLINE"; color: var(--gold); opacity: 0.7; }
+html.theme-cyber .stat-label::before { content: "// "; opacity: 0.55; }
+html.theme-cyber .panel-head {
+  border-left: 2px solid var(--gold);
+  padding: 4px 6px 6px 7px;
+  background: linear-gradient(90deg, rgba(214, 255, 63, 0.11), rgba(214, 255, 63, 0.015) 68%, transparent);
+  border-bottom: 1px solid var(--line-strong);
+}
+html.theme-cyber .panel-head h2::before {
+  content: "//";
+  color: var(--gold);
+  opacity: 0.65;
+  letter-spacing: 0;
+  margin-right: 1px;
+}
+html.theme-cyber .panel::before { opacity: 1; }
+html.theme-cyber .panel::after { opacity: 0.8; }
+html.theme-cyber .stage-frame::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top / 26px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left top / 1px 26px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / 26px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / 1px 26px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / 26px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / 1px 26px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / 26px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / 1px 26px no-repeat;
+  opacity: 0.55;
+}
+html.theme-cyber .btn { box-shadow: inset 0 0 0 1px rgba(214, 255, 63, 0.04); }
+html.theme-cyber .btn:hover { box-shadow: 0 0 14px rgba(214, 255, 63, 0.08); }
+html.theme-cyber .panel-note { color: #8fa27d; }
+
+/* ---------- 电脑端右侧：一次只显示一个面板 ---------- */
+.desktop-tabs { display: none; }
+@media (min-width: 1061px) {
+  html:not(.is-mobile) .sidebar { overflow: hidden; }
+  html:not(.is-mobile) .desktop-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+  html:not(.is-mobile) .dtab {
+    appearance: none;
+    height: 36px;
+    padding: 0 6px;
+    border: 1px solid var(--line-strong);
+    background: #050a06;
+    color: var(--muted);
+    font: 700 11px/1 var(--font);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  html:not(.is-mobile) .dtab:hover { border-color: var(--gold); color: var(--gold); }
+  html:not(.is-mobile) .dtab.active {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: #041004;
+  }
+  html:not(.is-mobile) .sidebar > .panel { display: none; }
+  html:not(.is-mobile) .sidebar > .panel.desktop-tab-active {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  html:not(.is-mobile) .recipe-panel.desktop-tab-active { overflow: hidden; }
+  html:not(.is-mobile) .recipe-toggle { display: none; }
+  html:not(.is-mobile) .recipe-panel.desktop-tab-active .recipe-body {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    max-height: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  html:not(.is-mobile) .recipe-panel.desktop-tab-active .recipe-body .recipe-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
+@keyframes desktopPanelIn {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (min-width: 1061px) {
+  html:not(.is-mobile) .sidebar > .panel.desktop-tab-active {
+    animation: desktopPanelIn 0.18s ease-out;
+  }
+}
+
 </style>
 <script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 <!-- GTMD local build pipeline test 2026-12-14 -->
@@ -2455,6 +2616,12 @@ html.is-mobile #btnTheme { display: none; }
     </section>
 
     <aside class="sidebar">
+      <div class="desktop-tabs" id="desktopTabs" role="tablist" aria-label="侧栏面板">
+        <button class="dtab active" type="button" data-dtab="draft">建造</button>
+        <button class="dtab" type="button" data-dtab="save">留存</button>
+        <button class="dtab" type="button" data-dtab="info">情报</button>
+        <button class="dtab" type="button" data-dtab="recipe">配方</button>
+      </div>
       <section class="panel mine-panel">
         <div class="panel-head">
           <h2><i class="dot gold"></i>生命值</h2>
@@ -2465,19 +2632,21 @@ html.is-mobile #btnTheme { display: none; }
         <p class="panel-note">矿工等级自动提升，并决定你能建造出的最高原石等级；金币用于技能：射程、攻速、伤害、换位各 200 金币，重新建造 500 金币。矿工等级仍然自动提升。</p>
       </section>
 
-      <section class="panel draft-panel">
+      <section class="panel draft-panel desktop-tab-active">
         <div class="panel-head">
           <h2><i class="dot cyan"></i>本轮建造</h2>
           <span id="draftCount" class="counter">0 / 5</span>
         </div>
         <div id="draftGrid" class="draft-grid"></div>
-        <button id="btnBuild" class="btn primary build-btn" disabled>先选择空地</button>
-        <button id="btnField" class="btn field-btn" disabled>场上合成</button>
-        <button id="btnRange" class="btn range-btn" disabled>射程 +25% · 200</button>
-        <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 200</button>
-        <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 200</button>
-        <button id="btnRebuild" class="btn range-btn" disabled>重新建造 · 500</button>
-        <button id="btnSwap" class="btn swap-btn" disabled>换位 · 200</button>
+        <div class="draft-actions">
+          <button id="btnBuild" class="btn primary build-btn" disabled>先选择空地</button>
+          <button id="btnField" class="btn field-btn" disabled>场上合成</button>
+          <button id="btnRange" class="btn range-btn" disabled>射程 +25% · 200</button>
+          <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 200</button>
+          <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 200</button>
+          <button id="btnRebuild" class="btn range-btn" disabled>重新建造 · 500</button>
+          <button id="btnSwap" class="btn swap-btn" disabled>换位 · 200</button>
+        </div>
         <p class="panel-note" id="draftNote">每波 5 次建造。双击空地直接建造；也可以单击空地后点「建造」。原石类型随机，5 颗建成后留 1 颗，其余 4 颗石化。</p>
         <p class="code-legend"><b>R</b>红 <b>Y</b>黄 <b>D</b>钻 <b>B</b>蓝 <b>G</b>翡 <b>Q</b>紫 <b>P</b>海 <b>E</b>蛋</p>
         <p class="code-legend"><b>1</b>碎裂 <b>2</b>破碎 <b>3</b>普通 <b>4</b>无瑕 <b>5</b>完美 <b>6</b>巨型</p>
@@ -5796,7 +5965,7 @@ html.is-mobile #btnTheme { display: none; }
     btnHelp: $('btnHelp'),
     phaseBadge: $('phaseBadge'), banner: $('banner'), toast: $('toast'), placeHint: $('placeHint'), pauseVeil: $('pauseVeil'),
     mineHpText: $('mineHpText'), mineHpFill: $('mineHpFill'), mineUpgrades: $('mineUpgrades'),
-    btnBuild: $('btnBuild'), btnTheme: $('btnTheme'), recipeClose: $('recipeClose'), infoClose: $('infoClose'), btnField: $('btnField'), btnSwap: $('btnSwap'), btnRange: $('btnRange'), btnHaste: $('btnHaste'), btnDamage: $('btnDamage'), btnRebuild: $('btnRebuild'),
+    btnBuild: $('btnBuild'), btnTheme: $('btnTheme'), desktopTabs: $('desktopTabs'), recipeClose: $('recipeClose'), infoClose: $('infoClose'), btnField: $('btnField'), btnSwap: $('btnSwap'), btnRange: $('btnRange'), btnHaste: $('btnHaste'), btnDamage: $('btnDamage'), btnRebuild: $('btnRebuild'),
     mobileBar: $('mobileBar'), btnLog: $('btnLog'), fieldModal: $('fieldModal'), fieldList: $('fieldList'), logModal: $('logModal'), logContent: $('logContent'), btnCopyLog: $('btnCopyLog'), btnDownloadLog: $('btnDownloadLog'), btnClearLog: $('btnClearLog'), draftCount: $('draftCount'), draftGrid: $('draftGrid'), draftNote: $('draftNote'),
     saveHint: $('saveHint'), saveList: $('saveList'), recipeList: $('recipeList'), recipeToggle: $('recipeToggle'), recipePanel: document.querySelector('.recipe-panel'),
     info: $('infoContent'), waveInfo: $('waveInfo'),
@@ -5839,6 +6008,11 @@ html.is-mobile #btnTheme { display: none; }
     saveOptions: [],
     saveFieldOptions: [],
     recipeCollapsed: !IS_MOBILE,
+    desktopTab: 'draft',
+    autoSaveWave: null,
+    infoAuto: false,
+    infoReturnTab: null,
+    lastDesktopSelKey: '',
     theme: 'cyber',
     endTimer: null,
     toastTimer: null,
@@ -6234,6 +6408,11 @@ html.is-mobile #btnTheme { display: none; }
     state.game = G.createGame({ difficulty: diffId || 'normal', seed: seed });
     G.addDefaultStones(state.game);
     logEvent('new-game', { difficulty: diffId || 'normal', seed: seed || null });
+    state.autoSaveWave = null;
+    state.infoAuto = false;
+    state.infoReturnTab = null;
+    state.lastDesktopSelKey = '';
+    if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
     state.selectedDraftUid = null;
     state.selectedTowerUid = null;
     state.selectedStoneKey = null;
@@ -6572,11 +6751,48 @@ html.is-mobile #btnTheme { display: none; }
   }
 
   function applyRecipeCollapse() {
-    if (!el.recipePanel || !el.recipeToggle) return;
-    const collapsed = !IS_MOBILE && state.recipeCollapsed;
-    el.recipePanel.classList.toggle('collapsed', collapsed);
-    el.recipeToggle.textContent = collapsed ? '展开' : '收起';
-    el.recipeToggle.setAttribute('aria-expanded', String(!collapsed));
+    if (!el.recipePanel) return;
+    el.recipePanel.classList.remove('collapsed');
+    if (el.recipeToggle) {
+      el.recipeToggle.textContent = '收起';
+      el.recipeToggle.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  function setDesktopTab(name, opts) {
+    if (IS_MOBILE) return;
+    opts = opts || {};
+    if (['draft', 'save', 'info', 'recipe'].indexOf(name) < 0) name = 'draft';
+    if (!opts.auto) { state.infoAuto = false; state.infoReturnTab = null; }
+    state.desktopTab = name;
+    document.querySelectorAll('.sidebar > .panel').forEach(function (p) {
+      p.classList.toggle('desktop-tab-active', p.classList.contains(name + '-panel'));
+    });
+    document.querySelectorAll('#desktopTabs [data-dtab]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.dtab === name);
+    });
+  }
+
+  function syncDesktopSelection() {
+    if (IS_MOBILE) return;
+    const selKey = state.selectedDraftUid != null ? 'd' + state.selectedDraftUid
+      : state.selectedTowerUid != null ? 't' + state.selectedTowerUid
+      : state.selectedStoneKey ? 's' + state.selectedStoneKey : '';
+    if (selKey === state.lastDesktopSelKey) return;
+    const isDraft = state.selectedDraftUid != null;
+    if (selKey && !isDraft) {
+      if (!state.infoAuto && state.desktopTab !== 'info') {
+        state.infoReturnTab = state.desktopTab;
+        state.infoAuto = true;
+        setDesktopTab('info', { auto: true });
+      }
+    } else if (state.infoAuto && state.desktopTab === 'info') {
+      const tab = state.infoReturnTab || 'draft';
+      state.infoAuto = false;
+      state.infoReturnTab = null;
+      setDesktopTab(tab);
+    }
+    state.lastDesktopSelKey = selKey;
   }
 
   function updateRangeButton() {
@@ -6656,6 +6872,8 @@ html.is-mobile #btnTheme { display: none; }
     state.buildCell = null;
     state.buildCheck = null;
     state.lastStoneClick = null;
+    state.autoSaveWave = null;
+    if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
     refreshAll();
     if (IS_MOBILE) setMobileTab('draft');
     toast('已重新开始本轮建造 · -' + res.cost + ' 金币', 'good');
@@ -6843,6 +7061,10 @@ html.is-mobile #btnTheme { display: none; }
   function buildSave() {
     const g = state.game;
     state.saveOptions = [];
+    if (!IS_MOBILE && g.phase === 'build' && G.allPlaced(g) && state.autoSaveWave !== g.wave) {
+      state.autoSaveWave = g.wave;
+      setDesktopTab('save', { manual: true });
+    }
     let hint = '';
     if (g.phase === 'over') hint = '生命归零';
     else if (g.phase === 'victory') hint = '已守住';
@@ -7117,6 +7339,7 @@ html.is-mobile #btnTheme { display: none; }
     if (saveSig() !== state.lastSaveSig) buildSave();
     if (saveSig() !== state.lastRecipeSig) buildRecipes();
     if (state.lastInfoSig !== (state.selectedDraftUid || '') + '|' + (state.selectedTowerUid || '') + '|' + (state.selectedStoneKey || '') + '|' + g.phase + '|' + g.wave + '|' + g.board.length) buildInfo();
+    syncDesktopSelection();
   }
 
   function updateInfoLive() {
@@ -7693,6 +7916,8 @@ html.is-mobile #btnTheme { display: none; }
       state.hoverCheck = null;
       state.selectedDraftUid = null;
       state.placingUid = null;
+      state.autoSaveWave = null;
+      if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
       refreshAll();
     }
   }
@@ -8986,6 +9211,11 @@ html.is-mobile #btnTheme { display: none; }
     openField(state.selectedTowerUid || null);
   });
   if (el.btnTheme) el.btnTheme.addEventListener('click', toggleTheme);
+  if (el.desktopTabs) el.desktopTabs.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-dtab]');
+    if (!btn) return;
+    setDesktopTab(btn.dataset.dtab, { manual: true });
+  });
   if (el.recipeToggle) el.recipeToggle.addEventListener('click', function () {
     state.recipeCollapsed = !state.recipeCollapsed;
     applyRecipeCollapse();
@@ -9169,6 +9399,11 @@ html.is-mobile #btnTheme { display: none; }
       el.intro.classList.add('hidden');
       el.help.classList.add('hidden');
       el.end.classList.add('hidden');
+      state.autoSaveWave = null;
+      state.infoAuto = false;
+      state.infoReturnTab = null;
+      state.lastDesktopSelKey = '';
+      if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
       state.selectedDraftUid = null;
       state.selectedTowerUid = null;
       state.selectedStoneKey = null;
