@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="theme-cyber">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -2750,8 +2750,8 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
   opacity: 0.92;
 }
 
+
 </style>
-<script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 <!-- GTMD local build pipeline test 2026-12-14 -->
 </head>
 <body>
@@ -2795,7 +2795,6 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
       <button id="btnPause" class="btn icon" title="暂停 (P)">❚❚</button>
       <button id="btnSound" class="btn icon" title="声音 (M，默认静音)">🔊</button>
       <button id="btnLog" class="btn icon" title="运行日志 (F2)">▤</button>
-      <button id="btnTheme" class="btn icon theme-btn" title="切换视觉主题：黑客 / 经典">黑客</button>
       <button id="btnHelp" class="btn icon" title="玩法说明">?</button>
     </div>
   </header>
@@ -6183,7 +6182,7 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
     btnHelp: $('btnHelp'),
     phaseBadge: $('phaseBadge'), banner: $('banner'), toast: $('toast'), placeHint: $('placeHint'), pauseVeil: $('pauseVeil'),
     mineHpText: $('mineHpText'), mineHpFill: $('mineHpFill'), mineUpgrades: $('mineUpgrades'),
-    btnBuild: $('btnBuild'), btnTheme: $('btnTheme'), desktopTabs: $('desktopTabs'), recipeClose: $('recipeClose'), infoClose: $('infoClose'), btnField: $('btnField'), btnSwap: $('btnSwap'), btnRange: $('btnRange'), btnHaste: $('btnHaste'), btnDamage: $('btnDamage'), btnRebuild: $('btnRebuild'),
+    btnBuild: $('btnBuild'), desktopTabs: $('desktopTabs'), recipeClose: $('recipeClose'), infoClose: $('infoClose'), btnField: $('btnField'), btnSwap: $('btnSwap'), btnRange: $('btnRange'), btnHaste: $('btnHaste'), btnDamage: $('btnDamage'), btnRebuild: $('btnRebuild'),
     mobileBar: $('mobileBar'), btnLog: $('btnLog'), fieldModal: $('fieldModal'), fieldList: $('fieldList'), logModal: $('logModal'), logContent: $('logContent'), btnCopyLog: $('btnCopyLog'), btnDownloadLog: $('btnDownloadLog'), btnClearLog: $('btnClearLog'), draftCount: $('draftCount'), draftGrid: $('draftGrid'), draftNote: $('draftNote'),
     saveHint: $('saveHint'), saveList: $('saveList'), recipeList: $('recipeList'), recipeToggle: $('recipeToggle'), recipePanel: document.querySelector('.recipe-panel'),
     info: $('infoContent'), waveInfo: $('waveInfo'),
@@ -6237,7 +6236,6 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
     infoAuto: false,
     infoReturnTab: null,
     lastDesktopSelKey: '',
-    theme: 'cyber',
     endTimer: null,
     toastTimer: null,
     bannerTimer: null,
@@ -6975,21 +6973,6 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
     document.querySelectorAll('#mobileBar [data-mtab]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.mtab === name);
     });
-  }
-
-  function applyTheme() {
-    const cyber = state.theme !== 'classic';
-    document.documentElement.classList.toggle('theme-cyber', cyber);
-    if (el.btnTheme) {
-      el.btnTheme.textContent = cyber ? '黑客' : '经典';
-      el.btnTheme.title = cyber ? '当前：黑客主题；点击切换经典' : '当前：经典主题；点击切换黑客';
-    }
-  }
-
-  function toggleTheme() {
-    state.theme = state.theme === 'classic' ? 'cyber' : 'classic';
-    try { localStorage.setItem('gemtd2_theme_v1', state.theme); } catch (e) { /* ignore */ }
-    applyTheme();
   }
 
   function applyRecipeCollapse() {
@@ -9968,7 +9951,6 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
     Sound.unlock();
     openField(state.selectedTowerUid || null);
   });
-  if (el.btnTheme) el.btnTheme.addEventListener('click', toggleTheme);
   if (el.desktopTabs) el.desktopTabs.addEventListener('click', function (e) {
     const btn = e.target.closest('[data-dtab]');
     if (!btn) return;
@@ -10271,8 +10253,6 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
     state.speed = SPEEDS.indexOf(savedSpeed) >= 0 ? savedSpeed : 2;
     state.introDiff = 'normal';
     state.introDiffTouched = false;
-    try { state.theme = localStorage.getItem('gemtd2_theme_v1') === 'classic' ? 'classic' : 'cyber'; } catch (e) { state.theme = 'cyber'; }
-    applyTheme();
     buildCodex();
     applyRecipeCollapse();
     renderBest();
