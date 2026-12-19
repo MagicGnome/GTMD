@@ -2570,6 +2570,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   html:not(.is-mobile) .stage-wrap { min-width: 0; }
 }
 
+html:not(.is-mobile) .sidebar > .panel.desktop-tab-instant { animation: none !important; }
+
 </style>
 <script>try{if(localStorage.getItem("gemtd2_theme_v1")==="classic")document.documentElement.classList.remove("theme-cyber");else document.documentElement.classList.add("theme-cyber");}catch(e){document.documentElement.classList.add("theme-cyber");}</script>
 <!-- GTMD local build pipeline test 2026-12-14 -->
@@ -2773,7 +2775,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       <section>
         <h3>特殊宝石与“天命”</h3>
         <p>本轮建成的 5 颗如果刚好满足配方，可以直接把配方要求的材料合成特殊宝石（例如白银 <strong>B1+Y1+D1</strong>，黄金 <strong>P5+P4+D2</strong>，可能有同类型不同等级）。特殊合成塔没有等级；<br>特殊塔还能在场上继续进阶：<strong>白银骑士 = 白银 + Q2 + R3</strong>，<strong>巨大的孔雀石 = 孔雀石 + D2 + Y3</strong>，<strong>血红火山 = 星彩 + P3 + R4</strong>（范围灼烧），<strong>深海珍珠 = Q4 + D4 + E2</strong>。本轮留存只处理<strong>全来自本轮 5 颗</strong>的配方，三颗全本轮时标记为 <strong>“天命”</strong>。</p>
-        <p><strong>场上旧塔的合成走独立的「场上合成」</strong>：只提供特殊配方，不提供同类型合并；同类型二合一/四合一只能在当前回合新建的 5 颗里做。场上已有的 4 个同名塔不会进化（例如场上 4 个 P3 不能变 P5）。</p>
+        <p><strong>场上旧塔的合成走独立的「场上合成」</strong>：只提供特殊配方，不提供同类型合并；同类型二合一/四合一只能在当前回合新建的 5 颗里做。场上已有的 4 个同名塔不会进化（例如场上 4 个 P3 不能变 P5）。<br>点选场上的塔时，右侧「情报」页会直接显示它能参与的合成配方，点一下即可合成；石化宝石只作为墙，不能参与场上合成。每波结束进入新的建造阶段时，可参与特殊合成的场塔会短暂亮起底框作为提示。10/20 波 BOSS 血量已加强。</p>
         <p><strong>重新建造</strong>：500 金币，只能在本轮建造阶段使用。清空本轮已经建造但还没留存的全部原石，建造次数重置为 5 次，从第 1 颗重新开始；已建造的原石直接消失，不产生石头，场上已留存的塔不会消失。</p>
         <p><strong>换位技能</strong>：200 金币/次。点「换位」后可以选两颗已留存塔互换，或选一颗好宝石（场上塔或本轮原石）和一颗废石头互换；阻挡格不变，也不占用本轮留存。</p>
         <p><strong>强化技能</strong>：射程 200 金币/次（+10%，最高 +50%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。</p>
@@ -5371,6 +5373,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     Object.keys(counts).forEach(function (k) {
       const t = CREEP_TYPES[k];
       let mul = 1;
+      if (k === 'boss' && wave === 10) mul *= 3.0;
+      if (k === 'boss' && wave === 20) mul *= 2.5;
       if (k === 'boss' && wave === 20) mul *= 0.9;
       if (k === 'boss' && bossFlying) mul *= 0.75;
       if (k === 'boss' && wave === MAX_WAVE) mul *= 1.5;
@@ -5404,6 +5408,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     const isBoss = type === 'boss';
     const flying = isBoss ? (wave === 30 || wave === 40 || wave === 50) : !!gd.airWave;
     let hpMul = t.hpMul;
+    if (type === 'boss' && wave === 10) hpMul *= 3.0;
+    if (type === 'boss' && wave === 20) hpMul *= 2.5;
     if (type === 'boss' && wave === 20) hpMul *= 0.9;
     if (type === 'boss' && wave === MAX_WAVE) hpMul *= 1.5;
     if (flying) hpMul *= isBoss ? 0.75 : 0.82;
@@ -6056,6 +6062,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     particles: [],
     beams: [],
     projectiles: [],
+    flashes: [],
+    fieldHint: null,
     floaters: [],
     rings: [],
     soundOn: false,
@@ -6470,6 +6478,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     state.particles.length = 0;
     state.beams.length = 0;
     state.projectiles.length = 0;
+    state.flashes.length = 0;
+    state.fieldHint = null;
     state.floaters.length = 0;
     state.rings.length = 0;
     state.lastShopSig = '';
@@ -6800,12 +6810,32 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     if (['draft', 'save', 'info', 'recipe'].indexOf(name) < 0) name = 'draft';
     if (!opts.auto) { state.infoAuto = false; state.infoReturnTab = null; }
     state.desktopTab = name;
-    document.querySelectorAll('.sidebar > .panel').forEach(function (p) {
+    const panels = document.querySelectorAll('.sidebar > .panel');
+    panels.forEach(function (p) {
       p.classList.toggle('desktop-tab-active', p.classList.contains(name + '-panel'));
+      if (opts.instant) p.classList.remove('desktop-tab-instant');
     });
     document.querySelectorAll('#desktopTabs [data-dtab]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.dtab === name);
     });
+    if (opts.instant) {
+      const activePanel = document.querySelector('.sidebar > .panel.desktop-tab-active');
+      if (activePanel) {
+        activePanel.classList.add('desktop-tab-instant');
+        setTimeout(function () { activePanel.classList.remove('desktop-tab-instant'); }, 120);
+      }
+    }
+  }
+
+  function returnToBuildAfterSave() {
+    state.infoAuto = false;
+    state.infoReturnTab = null;
+    state.lastDesktopSelKey = '';
+    state.selectedDraftUid = null;
+    state.selectedTowerUid = null;
+    state.selectedStoneKey = null;
+    if (IS_MOBILE) setMobileTab('draft');
+    else setDesktopTab('draft', { manual: true, instant: true });
   }
 
   function syncDesktopSelection() {
@@ -7296,13 +7326,14 @@ html.theme-cyber .panel-note { color: #8fa27d; }
         '<div class="info-special">' + (stats.special || t.desc) + (selTower.mimicNames && selTower.mimicNames.length ? ' · 已复制：' + selTower.mimicNames.join('、') : '') + '</div>' +
         '<div class="info-kills"><span>击杀 <b data-live="kills">' + selTower.kills + '</b></span><span>总伤害 <b data-live="damage">' + fmt(selTower.totalDamage) + '</b></span></div>' +
         '<div class="info-kills"><span>' + (stats.noAttack ? '辅助光环' : (stats.targeting === 'ground' ? '仅对地' : stats.targeting === 'air' ? '仅对空' : '对地对空')) + '</span><span>' + (stats.noAttack ? '不进行普通攻击' : (stats.dmgType === 'physical' ? '物理伤害' : '魔法伤害')) + '</span></div>' +
-        '<div class="info-actions"><button class="btn" data-info-action="field">场上合成</button><button class="btn" data-info-action="deselect">取消</button></div>';
+        fieldInlineHtml(g) +
+        '<div class="info-actions"><button class="btn" data-info-action="deselect">取消</button></div>';
     } else if (selStone) {
       const t = G.GEM_TYPE[selStone.type];
       const isSpStone = !!t.isSpecial;
       el.info.innerHTML = '<div class="info-gem-head">' + gemSVG(selStone.type, isSpStone ? 1 : selStone.level, 40) +
         '<div><div class="name">' + codeChip(selStone.type, '', isSpStone ? null : selStone.level) + '石化宝石</div><div class="tag">' + t.name + (isSpStone ? '' : ' · ' + G.levelName(selStone.level)) + '</div></div></div>' +
-        '<div class="info-special">已经石化成矿道墙，会替你把路挡住。建造阶段可以挖掉它；也可以双击它，直接挖掉并在原地建造（消耗一次建造，前提是位置允许）。宝石塔不能拆。</div>' +
+        '<div class="info-special">已经石化成矿道墙，会替你把路挡住。石化宝石只作为墙，不能参与场上合成。建造阶段可以挖掉它；也可以双击它，直接挖掉并在原地建造（消耗一次建造，前提是位置允许）。宝石塔不能拆。</div>' +
         (g.phase === 'build' && g.buildsLeft > 0 ? '<div class="info-actions"><button class="btn primary" data-info-action="build-over-stone">挖掉并建造</button></div>' : '') +
         (g.phase === 'build' ? '<div class="info-actions"><button class="btn danger" data-info-action="remove-stone">挖掉这块石头</button></div>' : '') +
         '<div class="info-actions"><button class="btn" data-info-action="deselect">取消</button></div>';
@@ -7913,15 +7944,67 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     const res = G.downgradeDraft(state.game, d.uid);
     if (!res.ok) { toast(res.reason, 'error'); Sound.play('error'); return; }
     state.selectedDraftUid = null;
-    state.selectedTowerUid = res.tower ? res.tower.uid : null;
     state.placingUid = null;
     state.buildCell = null;
     state.buildCheck = null;
-    state.selectedStoneKey = null;
+    returnToBuildAfterSave();
     refreshAll();
     toast('降级并留存：' + G.GEM_TYPE[res.tower.type].name + ' ' + G.levelName(res.tower.level) + ' · -' + res.cost + ' 金币', 'good');
     Sound.play('save');
     scheduleAutoWave();
+  }
+
+  function triggerFieldHint() {
+    const g = state.game;
+    if (!g) return;
+    let opts = [];
+    try { opts = G.fieldOptions(g, null); } catch (e) { opts = []; }
+    const uids = {};
+    let count = 0;
+    opts.forEach(function (o) {
+      (o.components || []).forEach(function (c) {
+        if (!uids[c.uid]) { uids[c.uid] = 1; count++; }
+      });
+    });
+    if (!count) { state.fieldHint = null; return; }
+    state.fieldHint = { uids: uids, start: state.time, until: state.time + 2.6 };
+  }
+
+  function drawFieldHints(t) {
+    const hint = state.fieldHint;
+    if (!hint || !state.game || t >= hint.until) return;
+    const elapsed = Math.max(0, t - hint.start);
+    const a = Math.min(1, elapsed / 0.25) * Math.min(1, (hint.until - t) / 0.45);
+    if (a <= 0) return;
+    const pulse = 0.55 + 0.45 * Math.sin(elapsed * 5.2);
+    const board = state.game.board;
+    for (let i = 0; i < board.length; i++) {
+      const tower = board[i];
+      if (!hint.uids[tower.uid]) continue;
+      const x = tower.cell.x * CELL, y = tower.cell.y * CELL;
+      ctx.save();
+      ctx.shadowColor = withAlpha(C.gold, 0.8 * a);
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = withAlpha(C.gold, (0.10 + 0.09 * pulse) * a);
+      roundedRect(x + 1.5, y + 1.5, CELL - 3, CELL - 3, 6);
+      ctx.fill();
+      ctx.strokeStyle = withAlpha(C.gold, (0.55 + 0.35 * pulse) * a);
+      ctx.lineWidth = 1.5;
+      roundedRect(x + 1.5, y + 1.5, CELL - 3, CELL - 3, 6);
+      ctx.stroke();
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = withAlpha('#fff7cc', 0.75 * a);
+      ctx.lineWidth = 1;
+      const c = Math.min(9, CELL * 0.22);
+      const x0 = x + 4, x1 = x + CELL - 4, y0 = y + 4, y1 = y + CELL - 4;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + c); ctx.lineTo(x0, y0); ctx.lineTo(x0 + c, y0);
+      ctx.moveTo(x1 - c, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + c);
+      ctx.moveTo(x1, y1 - c); ctx.lineTo(x1, y1); ctx.lineTo(x1 - c, y1);
+      ctx.moveTo(x0 + c, y1); ctx.lineTo(x0, y1); ctx.lineTo(x0, y1 - c);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function applySave(idx) {
@@ -7933,8 +8016,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     state.placingUid = null;
     state.buildCell = null;
     state.buildCheck = null;
-    state.selectedTowerUid = res.tower.uid;
-    state.selectedStoneKey = null;
+    returnToBuildAfterSave();
     refreshAll();
     scheduleAutoWave();
   }
@@ -7952,6 +8034,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       state.selectedDraftUid = null;
       state.placingUid = null;
       state.autoSaveWave = null;
+      state.fieldHint = null;
       if (!IS_MOBILE) setDesktopTab('draft', { manual: true });
       refreshAll();
     }
@@ -7991,6 +8074,16 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     state.rings.push({ x: x, y: y, r0: r0, r1: r1, color: color, life: life || 0.4, maxLife: life || 0.4, width: width || 1.5 });
     if (state.rings.length > (IS_MOBILE ? 20 : 32)) state.rings.shift();
   }
+  function addFlash(x, y, color, light, size, life, angle, kind, style) {
+    state.flashes.push({
+      x: x, y: y, color: color || '#fff', light: light || '#fff',
+      size: size || 8, life: life || 0.16, maxLife: life || 0.16,
+      angle: angle || 0, kind: kind || 'impact', style: style || 'spark',
+    });
+    const cap = IS_MOBILE ? 40 : 100;
+    if (state.flashes.length > cap) state.flashes.splice(0, state.flashes.length - cap);
+  }
+
   function burst(x, y, color, count, speed, size) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, v = rand(speed * 0.3, speed);
@@ -8010,17 +8103,20 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     const tier = isSpecial ? Math.min(7, stier + 2) : (lv >= 5 ? 2 : lv >= 3 ? 1 : 0);
     let points = [from, to];
     if (ev.chain && ev.chain.length) points = [from].concat(ev.chain.map(function (p) { return { x: p.x * CELL, y: p.y * CELL }; }));
-    const width = (ev.crit ? 2.6 : 1.8) + tier * 0.55;
-    const life = 0.14 + tier * 0.035;
+    const width = (ev.crit ? 3.2 : 2.2) + tier * 0.65;
+    const life = 0.16 + tier * 0.04;
     const useBeam = !!BEAM_TYPES[ev.gemType];
+    const shotAngle = Math.atan2(to.y - from.y, to.x - from.x);
+    const shotCannon = !!CANNON_TYPES[ev.gemType] || !!(ty && (ty.shape === 'round' || ty.shape === 'oval'));
+    addFlash(from.x, from.y, color, ty ? ty.light : '#fff', (isSpecial ? 10 : 6) + tier * 1.5 + (ev.crit ? 2 : 0), 0.14, shotAngle, 'muzzle', useBeam ? 'beam' : (shotCannon ? 'cannon' : 'spark'));
     if (useBeam) {
       const lightning = ev.gemType === 'bloodstone' || ev.gemType === 'antiquebloodstone' || ev.gemType === 'crownprince';
-      state.beams.push({ points: points, color: color, life: life, maxLife: life, width: width, jagged: lightning, crit: !!ev.crit });
+      state.beams.push({ points: points, color: color, light: ty ? ty.light : '#fff', life: life, maxLife: life, width: width, jagged: lightning, crit: !!ev.crit, special: isSpecial, tier: tier });
       if (tier >= 2) {
-        state.beams.push({ points: points, color: color, life: life + 0.04, maxLife: life + 0.04, width: width * 2.4, jagged: false, crit: false, glow: true });
+        state.beams.push({ points: points, color: color, light: ty ? ty.light : '#fff', life: life + 0.04, maxLife: life + 0.04, width: width * 2.4, jagged: false, crit: false, glow: true });
       }
       if (isSpecial && tier >= 5) {
-        state.beams.push({ points: points, color: C.gold, life: life + 0.07, maxLife: life + 0.07, width: width * 3.4, jagged: false, crit: false, glow: true });
+        state.beams.push({ points: points, color: C.gold, light: '#fff7cc', life: life + 0.07, maxLife: life + 0.07, width: width * 3.4, jagged: false, crit: false, glow: true });
       }
       if (state.beams.length > (IS_MOBILE ? 30 : 70)) state.beams.splice(0, state.beams.length - (IS_MOBILE ? 30 : 70));
     } else {
@@ -8102,9 +8198,12 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     const stier = isSpecial ? Math.max(1, ty && ty.tier ? ty.tier : 1) : 0;
     const lv = ev.level || 1;
     const big = isSpecial || lv >= 5;
+    const bx = ev.x * CELL, by = ev.y * CELL;
+    const cannonHit = !!CANNON_TYPES[ev.gemType] || !!(ty && (ty.shape === 'round' || ty.shape === 'oval'));
+    const hitStyle = BEAM_TYPES[ev.gemType] ? 'beam' : (cannonHit ? 'cannon' : 'spark');
+    addFlash(bx, by, color, ty ? ty.light : color, (isSpecial ? 9 + stier * 2.2 : 5.5 + lv * 1.6) * (cannonHit ? 1.15 : 1) + (ev.crit ? 4 : 0), 0.18, 0, 'impact', hitStyle);
     let show = false, size = 7;
     if (big) {
-      const bx = ev.x * CELL, by = ev.y * CELL;
       burst(bx, by, color, isSpecial ? 7 + stier * 2 : 4, isSpecial ? 95 : 65, isSpecial ? 3 : 2.2);
       addRing(bx, by, 2, isSpecial ? 28 + stier * 5 : 18, color, 0.3, 1.3);
       if (isSpecial) {
@@ -8112,8 +8211,10 @@ html.theme-cyber .panel-note { color: #8fa27d; }
         if (stier >= 3) addRing(bx, by, 2, 47 + stier * 4, C.gold, 0.18, 1);
       }
       if (state.particles.length > (IS_MOBILE ? 220 : 420)) state.particles.splice(0, state.particles.length - (IS_MOBILE ? 220 : 420));
+    } else if (Math.random() < 0.7) {
+      burst(bx, by, color, 2, 48, 1.4);
     }
-    if (ev.crit) { show = true; size = 9; burst(ev.x * CELL, ev.y * CELL, C.gold, 3, 50, 1.5); }
+    if (ev.crit) { show = true; size = 9; burst(bx, by, C.gold, 3, 50, 1.5); }
     else if (ev.boss) {
       if (now - state.bossHitAt > 450) { state.bossHitAt = now; show = true; size = 8; }
     } else if (big || Math.random() < 0.07) show = true;
@@ -8204,6 +8305,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
         case 'waveClear': {
           toast('第 ' + ev.wave + ' 波完成 · +' + ev.bonus + ' 金币');
           Sound.play('clear');
+          triggerFieldHint();
           refreshAll();
           break;
         }
@@ -8246,6 +8348,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     }
     for (let i = state.beams.length - 1; i >= 0; i--) { state.beams[i].life -= dt; if (state.beams[i].life <= 0) state.beams.splice(i, 1); }
     for (let i = state.projectiles.length - 1; i >= 0; i--) { state.projectiles[i].life -= dt; if (state.projectiles[i].life <= 0) state.projectiles.splice(i, 1); }
+    for (let i = state.flashes.length - 1; i >= 0; i--) { state.flashes[i].life -= dt; if (state.flashes[i].life <= 0) state.flashes.splice(i, 1); }
+    if (state.fieldHint && state.time >= state.fieldHint.until) state.fieldHint = null;
     for (let i = state.floaters.length - 1; i >= 0; i--) {
       const f = state.floaters[i]; f.life -= dt;
       if (f.life <= 0) { state.floaters.splice(i, 1); continue; }
@@ -8792,6 +8896,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       const ty = G.GEM_TYPE[hoverGem.type];
       drawRange(hoverGem.cell.x * CELL + CELL / 2, hoverGem.cell.y * CELL + CELL / 2, G.gemStats(hoverGem.type, hoverGem.level, hoverGem.mimic, state.game.rangeBonus).range, ty.color, 0.55);
     }
+    drawFieldHints(t);
     for (let i = 0; i < g.board.length; i++) {
       const tower = g.board[i];
       let x = tower.cell.x * CELL + CELL / 2, y = tower.cell.y * CELL + CELL / 2;
@@ -9025,89 +9130,273 @@ html.theme-cyber .panel-note { color: #8fa27d; }
         pts = jag;
       }
       polyline(pts);
-      ctx.strokeStyle = withAlpha(b.color, 0.12 * a); ctx.lineWidth = b.jagged ? 5 : 4; ctx.stroke();
-      ctx.strokeStyle = withAlpha(b.color, 0.7 * a); ctx.lineWidth = b.width; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.65 * a) + ')'; ctx.lineWidth = Math.max(0.5, b.width * 0.35); ctx.stroke();
+      // 外层辉光
+      ctx.strokeStyle = withAlpha(b.color, 0.10 * a);
+      ctx.lineWidth = b.jagged ? 8 : b.width * 4.4;
+      ctx.stroke();
+      // 彩色主体
+      ctx.strokeStyle = withAlpha(b.color, 0.78 * a);
+      ctx.lineWidth = b.width;
+      ctx.stroke();
+      // 亮色内芯
+      ctx.strokeStyle = withAlpha(b.light || '#fff', 0.92 * a);
+      ctx.lineWidth = Math.max(0.5, b.width * 0.42);
+      ctx.stroke();
+      // 沿光束流动的能量虚线
+      if (!b.jagged && !b.glow && pts.length > 1) {
+        ctx.save();
+        ctx.setLineDash([2.5, 9]);
+        ctx.lineDashOffset = -state.time * 180 - i * 9;
+        ctx.strokeStyle = withAlpha(b.light || '#fff', 0.8 * a);
+        ctx.lineWidth = Math.max(0.6, b.width * 0.46);
+        polyline(pts); ctx.stroke();
+        ctx.restore();
+      }
+      // 闪电分叉
+      if (b.jagged && pts.length > 2 && Math.random() < 0.55) {
+        const j = 1 + Math.floor(Math.random() * (pts.length - 2));
+        const p0 = pts[j - 1], p1 = pts[j];
+        const dx = p1.x - p0.x, dy = p1.y - p0.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const fx = p0.x + dx * 0.5, fy = p0.y + dy * 0.5;
+        const f2x = fx + dx * 0.25 + nx * rand(-10, 10);
+        const f2y = fy + dy * 0.25 + ny * rand(-10, 10);
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(f2x, f2y);
+        ctx.strokeStyle = withAlpha(b.light || '#fff', 0.55 * a);
+        ctx.lineWidth = Math.max(0.6, b.width * 0.35);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawFlashes() {
+    if (!state.flashes.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < state.flashes.length; i++) {
+      const f = state.flashes[i];
+      const a = clamp(f.life / f.maxLife, 0, 1);
+      const grow = 1 - a;
+      const s = f.size * (0.72 + grow * 0.62);
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      if (f.kind === 'muzzle') ctx.rotate(f.angle || 0);
+      // 柔光
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 2.4);
+      halo.addColorStop(0, withAlpha(f.light, 0.55 * a));
+      halo.addColorStop(0.32, withAlpha(f.color, 0.28 * a));
+      halo.addColorStop(1, withAlpha(f.color, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(0, 0, s * 2.4, 0, TAU); ctx.fill();
+      if (f.kind === 'muzzle') {
+        const cone = ctx.createLinearGradient(0, 0, s * 3.1, 0);
+        cone.addColorStop(0, withAlpha(f.light, 0.8 * a));
+        cone.addColorStop(0.4, withAlpha(f.color, 0.4 * a));
+        cone.addColorStop(1, withAlpha(f.color, 0));
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.42); ctx.lineTo(s * 3.2, 0); ctx.lineTo(0, s * 0.42);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = withAlpha(f.light, 0.85 * a);
+        ctx.lineWidth = Math.max(0.8, s * 0.13);
+        ctx.beginPath();
+        ctx.moveTo(s * 0.4, -s * 0.75); ctx.lineTo(s * 1.35, -s * 0.25);
+        ctx.moveTo(s * 0.4, s * 0.75); ctx.lineTo(s * 1.35, s * 0.25);
+        ctx.stroke();
+      } else {
+        const rays = f.style === 'cannon' ? 8 : (f.style === 'beam' ? 4 : 5);
+        for (let j = 0; j < rays; j++) {
+          const ang = (f.style === 'beam' ? j * Math.PI / 2 : j * TAU / rays) + (j % 2 ? 0.35 : 0);
+          const len = s * ((f.style === 'cannon' ? (j % 2 ? 1.7 : 2.6) : (j % 2 ? 1.3 : 2.25)) * (0.8 + grow * 0.35));
+          ctx.strokeStyle = withAlpha(j % 2 ? f.light : f.color, (j % 2 ? 0.78 : 0.45) * a);
+          ctx.lineWidth = Math.max(0.7, s * (j % 2 ? 0.16 : 0.11));
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * s * 0.22, Math.sin(ang) * s * 0.22);
+          ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+          ctx.stroke();
+        }
+        if (f.style === 'cannon' || f.style === 'beam') {
+          ctx.strokeStyle = withAlpha(f.light, 0.55 * a);
+          ctx.lineWidth = Math.max(0.8, s * 0.14);
+          ctx.beginPath(); ctx.arc(0, 0, s * (0.78 + grow * 0.8), 0, TAU); ctx.stroke();
+        }
+        ctx.fillStyle = withAlpha(f.light, 0.85 * a);
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.3, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
     }
     ctx.restore();
   }
 
   function drawProjectiles() {
     if (!state.projectiles.length) return;
-    const S = CELL / 20;
     ctx.save();
     for (let i = 0; i < state.projectiles.length; i++) {
       const p = state.projectiles[i];
       const k = clamp(1 - p.life / p.maxLife, 0, 1);
       const x = lerp(p.x1, p.x2, k);
       const y = lerp(p.y1, p.y2, k) - Math.sin(Math.PI * k) * p.arc;
-      // 尾迹
-      const tk = Math.max(0, k - 0.2);
+      const angle = Math.atan2(p.y2 - p.y1, p.x2 - p.x1);
+      const tk = Math.max(0, k - (p.cannon ? 0.3 : 0.24));
       const tx0 = lerp(p.x1, p.x2, tk);
       const ty0 = lerp(p.y1, p.y2, tk) - Math.sin(Math.PI * tk) * p.arc;
+      // 拖尾：外层宽光 + 内层亮芯
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const trail = ctx.createLinearGradient(tx0, ty0, x, y);
-      trail.addColorStop(0, withAlpha(p.color, 0));
-      trail.addColorStop(1, withAlpha(p.color, p.special ? 0.55 : 0.36));
-      ctx.strokeStyle = trail;
-      ctx.lineWidth = Math.max(0.8, p.size * (p.cannon ? 0.8 : 0.55));
       ctx.lineCap = 'round';
+      const trail = ctx.createLinearGradient(tx0, ty0, x, y);
+      trail.addColorStop(0, withAlpha(p.light, 0));
+      trail.addColorStop(0.55, withAlpha(p.color, p.special ? 0.30 : 0.18));
+      trail.addColorStop(1, withAlpha(p.light, p.special ? 0.72 : 0.5));
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = Math.max(1, p.size * (p.cannon ? 1.45 : 1.0));
       ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(x, y); ctx.stroke();
+      ctx.strokeStyle = withAlpha(p.light, p.special ? 0.55 : 0.38);
+      ctx.lineWidth = Math.max(0.6, p.size * (p.cannon ? 0.42 : 0.34));
+      ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(x, y); ctx.stroke();
+      // 尾焰火星
+      for (let j = 1; j <= 3; j++) {
+        const fk = Math.max(0, k - j * 0.055);
+        const fx = lerp(p.x1, p.x2, fk);
+        const fy = lerp(p.y1, p.y2, fk) - Math.sin(Math.PI * fk) * p.arc;
+        ctx.fillStyle = withAlpha(j === 1 ? p.light : p.color, (0.34 - j * 0.07) * (p.special ? 1.25 : 1));
+        ctx.beginPath(); ctx.arc(fx, fy, Math.max(0.6, p.size * (0.24 - j * 0.035)), 0, TAU); ctx.fill();
+      }
+      // 残影
+      for (let j = 1; j <= 2; j++) {
+        const ak = k - j * 0.055;
+        if (ak < 0) break;
+        const ax = lerp(p.x1, p.x2, ak);
+        const ay = lerp(p.y1, p.y2, ak) - Math.sin(Math.PI * ak) * p.arc;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (p.special ? 0.26 : 0.16) * (1 - j * 0.25);
+        ctx.translate(ax, ay);
+        if (p.cannon) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(0, 0, p.size * (1 - j * 0.14), 0, TAU); ctx.fill();
+        } else {
+          ctx.rotate(angle + ak * p.spin);
+          traceGem(0, 0, p.size * (1 - j * 0.14), p.shape);
+          ctx.fillStyle = p.color; ctx.fill();
+        }
+        ctx.restore();
+      }
+      // 当前弹体的能量光晕
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, Math.max(5, p.size * 3.6));
+      halo.addColorStop(0, withAlpha(p.light, p.special ? 0.5 : 0.34));
+      halo.addColorStop(0.38, withAlpha(p.color, p.special ? 0.25 : 0.14));
+      halo.addColorStop(1, withAlpha(p.color, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(x, y, Math.max(5, p.size * 3.6), 0, TAU); ctx.fill();
       ctx.restore();
+
       // 弹体
       ctx.save();
       ctx.translate(x, y);
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = IS_MOBILE ? 4 : (p.special ? 10 : 6);
+      ctx.shadowColor = p.light || p.color;
+      ctx.shadowBlur = IS_MOBILE ? 5 : (p.special ? 12 : 8);
       if (p.cannon) {
         const r = p.size;
-        const grad = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.2);
+        // 火焰弹的拖尾火焰
+        if (p.type === 'burningstone') {
+          ctx.save();
+          ctx.rotate(angle + Math.PI);
+          for (let j = 0; j < 3; j++) {
+            const flick = 0.72 + 0.28 * Math.sin(state.time * 23 + j * 2.1 + i);
+            ctx.fillStyle = withAlpha(j === 0 ? '#fff3b0' : (j === 1 ? '#ffae42' : '#ff5a1f'), 0.55 * flick);
+            ctx.beginPath();
+            ctx.moveTo(r * 0.25, -r * (0.42 - j * 0.11));
+            ctx.quadraticCurveTo(r * (2.1 + j * 0.65) * flick, 0, r * 0.25, r * (0.42 - j * 0.11));
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        const grad = ctx.createRadialGradient(-r * 0.36, -r * 0.42, r * 0.08, 0, 0, r * 1.25);
         grad.addColorStop(0, p.light);
-        grad.addColorStop(0.45, p.color);
+        grad.addColorStop(0.42, p.color);
         grad.addColorStop(1, p.dark);
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = withAlpha(p.light, 0.8);
+        ctx.lineWidth = 1.05;
         ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.4, r * 0.22, 0, TAU); ctx.fill();
-        if (p.crit) {
-          ctx.strokeStyle = 'rgba(255,209,102,0.85)';
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, TAU); ctx.stroke();
+        // 旋转的等离子环
+        ctx.strokeStyle = withAlpha(p.light, 0.72);
+        ctx.lineWidth = Math.max(0.7, r * 0.13);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.67, state.time * 6 + i, state.time * 6 + i + 2.1); ctx.stroke();
+        // 白热核心
+        const core = ctx.createRadialGradient(-r * 0.18, -r * 0.22, 0, 0, 0, r * 0.5);
+        core.addColorStop(0, 'rgba(255,255,255,0.92)');
+        core.addColorStop(0.5, withAlpha(p.light, 0.42));
+        core.addColorStop(1, withAlpha(p.light, 0));
+        ctx.fillStyle = core;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, TAU); ctx.fill();
+        // 高光
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.arc(-r * 0.34, -r * 0.4, r * 0.21, 0, TAU); ctx.fill();
+        if (p.type === 'gold' || p.crit) {
+          ctx.strokeStyle = p.type === 'gold' ? 'rgba(255,247,204,0.9)' : 'rgba(255,209,102,0.9)';
+          ctx.lineWidth = 0.9;
+          const gl = r * (p.type === 'gold' ? 1.75 : 1.35);
+          ctx.beginPath();
+          ctx.moveTo(-gl, 0); ctx.lineTo(gl, 0);
+          ctx.moveTo(0, -gl); ctx.lineTo(0, gl);
+          ctx.stroke();
         }
-        if (p.special) {
-          ctx.strokeStyle = withAlpha(C.gold, 0.28 + p.stier * 0.05);
-          ctx.lineWidth = 0.7;
-          ctx.beginPath(); ctx.arc(0, 0, r + 2.5 + p.stier * 0.3, 0, TAU); ctx.stroke();
+        if (p.type === 'obsidian') {
+          ctx.strokeStyle = 'rgba(196,181,253,0.75)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(0, 0, r + 1.8, 0, TAU); ctx.stroke();
         }
       } else {
-        ctx.rotate(Math.atan2(p.y2 - p.y1, p.x2 - p.x1) + k * p.spin);
+        ctx.rotate(angle + k * p.spin);
         const grad = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
         grad.addColorStop(0, p.light);
         grad.addColorStop(0.46, p.color);
         grad.addColorStop(1, p.dark);
+        // 外辉光
+        traceGem(0, 0, p.size * 1.06, p.shape);
+        ctx.strokeStyle = withAlpha(p.light, 0.68);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // 本体
         traceGem(0, 0, p.size, p.shape);
         ctx.fillStyle = grad; ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = withAlpha(p.light, 0.85);
+        ctx.lineWidth = 0.9;
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.3)';
-        traceGem(0, 0, p.size * 0.42, p.shape);
+        // 内层晶面
+        ctx.fillStyle = withAlpha(p.light, 0.42);
+        traceGem(-p.size * 0.12, -p.size * 0.14, p.size * 0.44, p.shape);
         ctx.fill();
-        if (p.crit) {
-          ctx.strokeStyle = 'rgba(255,209,102,0.85)';
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.arc(0, 0, p.size + 2, 0, TAU); ctx.stroke();
-        }
-        if (p.special) {
-          ctx.strokeStyle = withAlpha(C.gold, 0.28 + p.stier * 0.05);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.arc(-p.size * 0.3, -p.size * 0.32, Math.max(0.6, p.size * 0.16), 0, TAU); ctx.fill();
+        if (p.shape === 'star') {
+          ctx.strokeStyle = withAlpha(p.light, 0.75);
           ctx.lineWidth = 0.7;
-          ctx.beginPath(); ctx.arc(0, 0, p.size + 2.5 + p.stier * 0.3, 0, TAU); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-p.size * 1.6, 0); ctx.lineTo(p.size * 1.6, 0);
+          ctx.moveTo(0, -p.size * 1.6); ctx.lineTo(0, p.size * 1.6);
+          ctx.stroke();
+        }
+      }
+      if (p.crit) {
+        ctx.strokeStyle = 'rgba(255,209,102,0.95)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0, p.size + 2.4, 0, TAU); ctx.stroke();
+      }
+      if (p.special) {
+        ctx.strokeStyle = withAlpha(C.gold, 0.34 + p.stier * 0.055);
+        ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.arc(0, 0, p.size + 2.8 + p.stier * 0.32, 0, TAU); ctx.stroke();
+        if (p.stier >= 4) {
+          ctx.strokeStyle = withAlpha(p.light, 0.25 + p.stier * 0.03);
+          ctx.beginPath(); ctx.arc(0, 0, p.size + 5.2 + p.stier * 0.3, 0, TAU); ctx.stroke();
         }
       }
       ctx.restore();
@@ -9277,6 +9566,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     drawCreeps(t);
     drawBeams();
     drawProjectiles();
+    drawFlashes();
     drawParticles();
     drawRings();
     drawFloaters();
@@ -9425,6 +9715,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     else if (action.dataset.action === 'start') tryStartWave();
   });
   el.info.addEventListener('click', function (e) {
+    const fieldBtn = e.target.closest('[data-field-inline]');
+    if (fieldBtn) { applyInlineField(Number(fieldBtn.dataset.fieldInline)); return; }
     const btn = e.target.closest('[data-info-action]');
     if (!btn) return;
     if (btn.dataset.infoAction === 'pickup') pickupSelected();
@@ -9574,6 +9866,8 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       state.particles.length = 0;
       state.beams.length = 0;
       state.projectiles.length = 0;
+      state.flashes.length = 0;
+      state.fieldHint = null;
       state.floaters.length = 0;
       state.rings.length = 0;
       state.lastDraftSig = '';
@@ -9583,6 +9877,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       state.lastInfoSig = '';
       state.lastMineSig = '';
       refreshAll();
+      triggerFieldHint();
       logEvent('load-scenario', { name: scenario.name || '', stones: state.game.stones.length, towers: state.game.board.length });
       return true;
     },
