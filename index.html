@@ -5959,6 +5959,14 @@ html.theme-cyber .panel-note { color: #8fa27d; }
   const CELL = 31;
   const FIXED_SCALE = 0.74;
   const SPEEDS = [2, 5, 10];
+  // 光束类塔：保持激光/闪电；其余塔发射各自的弹体
+  const BEAM_TYPES = {
+    silver: 1, silverknight: 1, quartz: 1,
+    bloodstone: 1, antiquebloodstone: 1, crownprince: 1,
+    sapphireadam: 1, starsapphire: 1, kohinoor: 1, depleted: 1,
+  };
+  // 强制做成炮弹/火球的特殊塔（其余按宝石形状生成弹体）
+  const CANNON_TYPES = { diamond: 1, opal: 1, agate: 1, gold: 1, obsidian: 1, burningstone: 1 };
   const W = G.GRID * CELL;
   let visualRouteCache = null;
   const H = W;
@@ -6047,6 +6055,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     flashColor: '#fff',
     particles: [],
     beams: [],
+    projectiles: [],
     floaters: [],
     rings: [],
     soundOn: false,
@@ -6460,6 +6469,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     state.flash = 0;
     state.particles.length = 0;
     state.beams.length = 0;
+    state.projectiles.length = 0;
     state.floaters.length = 0;
     state.rings.length = 0;
     state.lastShopSig = '';
@@ -8002,14 +8012,47 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     if (ev.chain && ev.chain.length) points = [from].concat(ev.chain.map(function (p) { return { x: p.x * CELL, y: p.y * CELL }; }));
     const width = (ev.crit ? 2.6 : 1.8) + tier * 0.55;
     const life = 0.14 + tier * 0.035;
-    state.beams.push({ points: points, color: color, life: life, maxLife: life, width: width, jagged: ev.gemType === 'topaz', crit: !!ev.crit });
-    if (tier >= 2) {
-      state.beams.push({ points: points, color: color, life: life + 0.04, maxLife: life + 0.04, width: width * 2.4, jagged: false, crit: false, glow: true });
+    const useBeam = !!BEAM_TYPES[ev.gemType];
+    if (useBeam) {
+      const lightning = ev.gemType === 'bloodstone' || ev.gemType === 'antiquebloodstone' || ev.gemType === 'crownprince';
+      state.beams.push({ points: points, color: color, life: life, maxLife: life, width: width, jagged: lightning, crit: !!ev.crit });
+      if (tier >= 2) {
+        state.beams.push({ points: points, color: color, life: life + 0.04, maxLife: life + 0.04, width: width * 2.4, jagged: false, crit: false, glow: true });
+      }
+      if (isSpecial && tier >= 5) {
+        state.beams.push({ points: points, color: C.gold, life: life + 0.07, maxLife: life + 0.07, width: width * 3.4, jagged: false, crit: false, glow: true });
+      }
+      if (state.beams.length > (IS_MOBILE ? 30 : 70)) state.beams.splice(0, state.beams.length - (IS_MOBILE ? 30 : 70));
+    } else {
+      const targets = (ev.chain && ev.chain.length)
+        ? ev.chain.map(function (p) { return { x: p.x * CELL, y: p.y * CELL }; })
+        : [to];
+      const dist = Math.hypot(to.x - from.x, to.y - from.y);
+      for (let ti = 0; ti < targets.length; ti++) {
+        const target = targets[ti];
+        const td = Math.hypot(target.x - from.x, target.y - from.y);
+        const forceCannon = !!CANNON_TYPES[ev.gemType];
+        const cannon = forceCannon || (ty && (ty.shape === 'round' || ty.shape === 'oval'));
+        const shape = cannon ? 'round' : (ty ? ty.shape : 'round');
+        const s = CELL / 20;
+        let size = (isSpecial ? (3.1 + stier * 0.65) : (2.5 + lv * 0.25)) * s;
+        if (cannon) size *= 1.1;
+        if (ev.gemType === 'gold') size *= 0.72;
+        if (ev.gemType === 'obsidian') size *= 1.35;
+        if (ev.gemType === 'burningstone') size *= 1.2;
+        if (ev.crit) size *= 1.18;
+        const dur = (cannon ? 0.17 : 0.11) + Math.min(0.07, td / 3000);
+        state.projectiles.push({
+          x1: from.x, y1: from.y, x2: target.x, y2: target.y,
+          color: color, light: ty ? ty.light : '#fff', dark: ty ? ty.dark : '#000',
+          shape: shape, cannon: cannon, size: size, life: dur, maxLife: dur,
+          arc: cannon ? Math.min(34, td * 0.16) : 0,
+          spin: (shape === 'star' || shape === 'diamond' || shape === 'triangle') ? 9 : 2.5,
+          crit: !!ev.crit, special: isSpecial, tier: tier, stier: stier, type: ev.gemType,
+        });
+      }
+      if (state.projectiles.length > (IS_MOBILE ? 80 : 160)) state.projectiles.splice(0, state.projectiles.length - (IS_MOBILE ? 80 : 160));
     }
-    if (isSpecial && tier >= 5) {
-      state.beams.push({ points: points, color: C.gold, life: life + 0.07, maxLife: life + 0.07, width: width * 3.4, jagged: false, crit: false, glow: true });
-    }
-    if (state.beams.length > (IS_MOBILE ? 30 : 70)) state.beams.splice(0, state.beams.length - (IS_MOBILE ? 30 : 70));
     burst(from.x, from.y, color, 3 + tier * 3, 45 + tier * 38, 1.3 + tier * 0.7);
     if (tier >= 1) {
       addRing(from.x, from.y, 1, 11 + tier * 7, color, 0.24 + tier * 0.02, 1.2);
@@ -8202,6 +8245,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vy *= d;
     }
     for (let i = state.beams.length - 1; i >= 0; i--) { state.beams[i].life -= dt; if (state.beams[i].life <= 0) state.beams.splice(i, 1); }
+    for (let i = state.projectiles.length - 1; i >= 0; i--) { state.projectiles[i].life -= dt; if (state.projectiles[i].life <= 0) state.projectiles.splice(i, 1); }
     for (let i = state.floaters.length - 1; i >= 0; i--) {
       const f = state.floaters[i]; f.life -= dt;
       if (f.life <= 0) { state.floaters.splice(i, 1); continue; }
@@ -8988,6 +9032,89 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     ctx.restore();
   }
 
+  function drawProjectiles() {
+    if (!state.projectiles.length) return;
+    const S = CELL / 20;
+    ctx.save();
+    for (let i = 0; i < state.projectiles.length; i++) {
+      const p = state.projectiles[i];
+      const k = clamp(1 - p.life / p.maxLife, 0, 1);
+      const x = lerp(p.x1, p.x2, k);
+      const y = lerp(p.y1, p.y2, k) - Math.sin(Math.PI * k) * p.arc;
+      // 尾迹
+      const tk = Math.max(0, k - 0.2);
+      const tx0 = lerp(p.x1, p.x2, tk);
+      const ty0 = lerp(p.y1, p.y2, tk) - Math.sin(Math.PI * tk) * p.arc;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const trail = ctx.createLinearGradient(tx0, ty0, x, y);
+      trail.addColorStop(0, withAlpha(p.color, 0));
+      trail.addColorStop(1, withAlpha(p.color, p.special ? 0.55 : 0.36));
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = Math.max(0.8, p.size * (p.cannon ? 0.8 : 0.55));
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(x, y); ctx.stroke();
+      ctx.restore();
+      // 弹体
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = IS_MOBILE ? 4 : (p.special ? 10 : 6);
+      if (p.cannon) {
+        const r = p.size;
+        const grad = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.2);
+        grad.addColorStop(0, p.light);
+        grad.addColorStop(0.45, p.color);
+        grad.addColorStop(1, p.dark);
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.4, r * 0.22, 0, TAU); ctx.fill();
+        if (p.crit) {
+          ctx.strokeStyle = 'rgba(255,209,102,0.85)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, TAU); ctx.stroke();
+        }
+        if (p.special) {
+          ctx.strokeStyle = withAlpha(C.gold, 0.28 + p.stier * 0.05);
+          ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.arc(0, 0, r + 2.5 + p.stier * 0.3, 0, TAU); ctx.stroke();
+        }
+      } else {
+        ctx.rotate(Math.atan2(p.y2 - p.y1, p.x2 - p.x1) + k * p.spin);
+        const grad = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
+        grad.addColorStop(0, p.light);
+        grad.addColorStop(0.46, p.color);
+        grad.addColorStop(1, p.dark);
+        traceGem(0, 0, p.size, p.shape);
+        ctx.fillStyle = grad; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+        traceGem(0, 0, p.size * 0.42, p.shape);
+        ctx.fill();
+        if (p.crit) {
+          ctx.strokeStyle = 'rgba(255,209,102,0.85)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(0, 0, p.size + 2, 0, TAU); ctx.stroke();
+        }
+        if (p.special) {
+          ctx.strokeStyle = withAlpha(C.gold, 0.28 + p.stier * 0.05);
+          ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.arc(0, 0, p.size + 2.5 + p.stier * 0.3, 0, TAU); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawParticles() {
     if (!state.particles.length) return;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -9149,6 +9276,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
     drawSwapSelection(t);
     drawCreeps(t);
     drawBeams();
+    drawProjectiles();
     drawParticles();
     drawRings();
     drawFloaters();
@@ -9445,6 +9573,7 @@ html.theme-cyber .panel-note { color: #8fa27d; }
       state.acc = 0;
       state.particles.length = 0;
       state.beams.length = 0;
+      state.projectiles.length = 0;
       state.floaters.length = 0;
       state.rings.length = 0;
       state.lastDraftSig = '';
