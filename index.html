@@ -2833,7 +2833,7 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
         </div>
         <div class="mine-hp"><i id="mineHpFill"></i></div>
         <div class="mine-upgrades" id="mineUpgrades"></div>
-        <p class="panel-note">矿工等级自动提升，并决定你能建造出的最高原石等级；金币用于技能：射程、攻速、伤害、换位各 200 金币，重新建造 500 金币。矿工等级仍然自动提升。</p>
+        <p class="panel-note">矿工等级自动提升，并决定你能建造出的最高原石等级；金币用于技能：射程、攻速、伤害各 500 金币，换位 200 金币，重新建造 500 金币。矿工等级仍然自动提升。</p>
       </section>
 
       <section class="panel draft-panel desktop-tab-active">
@@ -2845,9 +2845,9 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
         <div class="draft-actions">
           <button id="btnBuild" class="btn primary build-btn" disabled>先选择空地</button>
           <button id="btnField" class="btn field-btn" disabled>场上合成</button>
-          <button id="btnRange" class="btn range-btn" disabled>射程 +10% · 200 金币</button>
-          <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 200 金币</button>
-          <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 200 金币</button>
+          <button id="btnRange" class="btn range-btn" disabled>射程 +10% · 500 金币</button>
+          <button id="btnHaste" class="btn range-btn" disabled>攻速 +25% · 500 金币</button>
+          <button id="btnDamage" class="btn range-btn" disabled>伤害 +25% · 500 金币</button>
           <button id="btnRebuild" class="btn range-btn" disabled>重新建造 · 500 金币</button>
           <button id="btnSwap" class="btn swap-btn" disabled>换位 · 200 金币</button>
         </div>
@@ -2956,7 +2956,7 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
         <p><strong>降级并留存</strong>：5 颗建完后，每颗 2 级以上的原石下方有「▼ 1 · 200 金币」按钮，金币足够时点一下直接降 1 级并留存，不必先选中；金币不足时按钮置灰。</p>
         <p><strong>重新建造</strong>：500 金币，只能在本轮建造阶段使用。清空本轮已经建造但还没留存的全部原石，建造次数重置为 5 次，从第 1 颗重新开始；已建造的原石直接消失，不产生石头，场上已留存的塔不会消失。</p>
         <p><strong>换位技能</strong>：200 金币/次。点「换位」后可以选两颗已留存塔互换，或选一颗好宝石（场上塔或本轮原石）和一颗废石头互换；阻挡格不变，也不占用本轮留存。</p>
-        <p><strong>强化技能</strong>：射程 200 金币/次（+10%，最高 +50%）；攻速/伤害各 200 金币/次（+25%，最高 +125%）；光环范围也会增加。每个强化按钮会显示当前等级（例如 Lv.2/5），满级显示「已满级」。</p>
+        <p><strong>强化技能</strong>：射程 500 金币/次（+10%，最高 +50%）；攻速/伤害各 500 金币/次（+25%，最高 +125%）；光环范围也会增加。每个强化按钮会显示当前等级（例如 Lv.2/5），满级显示「已满级」。</p>
         <div id="gemCodex" class="gem-codex"></div>
       </section>
 
@@ -2964,15 +2964,16 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
         <h3>生命值与金币</h3>
         <ul>
           <li>生命值就是你的总生命。普通怪漏过损失 1 点，BOSS 损失 3 点。</li>
-          <li>矿工等级自动提升，并决定可建造的最高原石等级；金币用于射程、攻速、伤害、换位和重新建造；前四个各 200 金币，重新建造 500 金币。</li>
-          <li>技能消耗 200/500 金币；金币不足或阶段不对时按钮会变灰。</li>
+          <li>矿工等级自动提升，并决定可建造的最高原石等级；金币用于射程、攻速、伤害、换位和重新建造；射程/攻速/伤害各 500 金币，换位 200 金币，重新建造 500 金币。</li>
+          <li>射程/攻速/伤害 500 金币，换位 200 金币，重新建造 500 金币；金币不足或阶段不对时按钮会变灰。</li>
           <li>每波结束获得金币；BOSS 掉落更多。</li>
         </ul>
       </section>
 
       <section>
         <h3>地面、空军与护甲</h3>
-        <p>共 50 波；第 10、20、30、40、50 波各有一次 BOSS，BOSS 波只有 BOSS，没有小怪。10/20 波 BOSS 走地面，30/40/50 波 BOSS 飞行，飞行 BOSS 的血量和速度都已下调。每 4 波仍会出现普通空军波。空军会沿着七个固定点的直线飞行，无视迷宫石头。所有基础宝石都能对空对地：钻石高攻暴击、紫水晶高速、黄玉多重、红宝石溅射、翡翠单体毒、蓝宝石减速；海蓝宝石自身只有低伤害攻击，主要作用是为范围内敌人附加易伤。</p>
+        <p>共 50 波；第 10、20、30、40、50 波各有一次 BOSS，BOSS 波只有 BOSS，没有小怪。10/20 波 BOSS 走地面，30/40/50 波 BOSS 飞行，飞行 BOSS 的血量和速度都已下调。每 4 波仍会出现普通空军波。空军会沿着七个固定点的直线飞行，无视迷宫石头。所有基础宝石都能对空对地：钻石高攻暴击、紫水晶高速、黄玉多重、红宝石溅射、翡翠单体毒、蓝宝石减速；海蓝宝石自身只有低伤害攻击，主要作用是为范围内敌人附加易伤。当前数值：D 暴击 D1 15%→D6 40%；B 减速 B1 20%→B6 70%，持续 5 秒；G 毒持续 4 秒；P 易伤 P1 25%→P6 75%；E 攻速光环 E1 25%→E6 85%。</p>
+        <p><strong>叠加规则：</strong>减速、中毒、易伤都只取最高值，不叠加，但会刷新持续时间；多个蛋白石的攻速光环相加（上限 +120%），金币攻速强化再加到同一个公式里；减速对 BOSS 数值减半。每个敌人分别保存自己的状态。</p>
         <p>物理伤害会被护甲减免，魔法伤害会被魔抗减免。铁甲虫护甲高，秘法幽灵魔抗高；混搭物理与魔法输出，才能稳定处理所有波次。</p>
       </section>
 
@@ -3106,19 +3107,19 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
       id: 'diamond', name: '钻石', short: 'D', en: 'Diamond', color: '#dceeff', light: '#ffffff', dark: '#334155',
       shape: 'round', role: '高攻暴击', desc: '自身攻击力很高，并附带暴击；对地面和空中都能攻击。',
       baseDmg: 55, baseCd: 1.0, baseRange: 3.6, dmgType: 'physical', targeting: 'both',
-      crit: 0.22, critMult: 2.2, effect: 'crit',
+      crit: 0.15, critMult: 2.2, effect: 'crit',
     },
     {
       id: 'sapphire', name: '蓝宝石', short: 'B', en: 'Sapphire', color: '#38bdf8', light: '#bae6fd', dark: '#0c4a6e',
       shape: 'hex', role: '单体冰缓', desc: '冰冷的单体弹，命中后大幅减速。',
       baseDmg: 20, baseCd: 0.9, baseRange: 4.0, dmgType: 'magic', targeting: 'both',
-      slowPct: 0.3, slowDur: 1.5, effect: 'slow',
+      slowPct: 0.20, slowDur: 5.0, effect: 'slow',
     },
     {
       id: 'emerald', name: '翡翠', short: 'G', en: 'Emerald', color: '#34d399', light: '#a7f3d0', dark: '#064e3b',
       shape: 'oct', role: '单体剧毒', desc: '单体持续毒伤：命中后毒素不断侵蚀目标，不提供减速。',
       baseDmg: 12, baseCd: 1.0, baseRange: 3.8, dmgType: 'magic', targeting: 'both',
-      poisonDps: 16, poisonDur: 3.2, effect: 'poison',
+      poisonDps: 16, poisonDur: 4.0, effect: 'poison',
     },
     {
       id: 'amethyst', name: '紫水晶', short: 'Q', en: 'Amethyst', color: '#c084fc', light: '#e9d5ff', dark: '#4c1d95',
@@ -3136,7 +3137,7 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
       id: 'opal', name: '蛋白石', short: 'E', en: 'Opal', color: '#f9a8d4', light: '#ffe4f1', dark: '#831843',
       shape: 'oval', role: '攻速光环 · 弱攻击', desc: '攻击力不高，但为周围宝石（包括自己）提供攻击速度光环。',
       baseDmg: 6, baseCd: 1.0, baseRange: 3.6, dmgType: 'physical', targeting: 'both',
-      auraHaste: 0.18, effect: 'aura',
+      auraHaste: 0.25, effect: 'aura',
     },
   ];
 
@@ -4532,7 +4533,7 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
       multiFalloff: base.multiFalloff || 0.7,
       crit: base.crit || 0,
       critMult: base.critMult || 2,
-      auraHaste: (base.auraHaste || 0) * (1 + (lv - 1) * 0.18),
+      auraHaste: base.auraHaste || 0,
       auraPoison: (base.auraPoison || 0) * dmgMul,
       auraBurn: (base.auraBurn || 0) * dmgMul,
       auraVuln: base.auraVuln || 0,
@@ -4543,12 +4544,25 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
       special: '',
     };
     // 等级加成到特性
+    if (s.auraHaste) {
+      if (typeId === 'opal') s.auraHaste = Math.min(0.90, s.auraHaste + 0.12 * (lv - 1));
+      else s.auraHaste = s.auraHaste * (1 + (lv - 1) * 0.18);
+    }
     if (s.splash) s.splash += 0.08 * (lv - 1);
-    if (s.slowPct) s.slowPct = Math.min(0.6, s.slowPct + 0.02 * (lv - 1));
-    if (s.crit) s.crit = Math.min(0.6, s.crit + 0.03 * (lv - 1));
+    if (s.slowPct) {
+      if (typeId === 'sapphire') s.slowPct = Math.min(0.80, s.slowPct + 0.10 * (lv - 1));
+      else s.slowPct = Math.min(0.60, s.slowPct + 0.02 * (lv - 1));
+    }
+    if (s.crit) {
+      if (typeId === 'diamond') s.crit = Math.min(0.80, s.crit + 0.05 * (lv - 1));
+      else s.crit = Math.min(0.60, s.crit + 0.03 * (lv - 1));
+    }
     if (s.multi > 1) s.multi += Math.floor((lv - 1) / 2);
     if (s.auraSlow) s.auraSlow = Math.min(0.65, s.auraSlow + 0.02 * (lv - 1));
-    if (s.auraVuln) s.auraVuln = Math.min(0.5, s.auraVuln + 0.03 * (lv - 1));
+    if (s.auraVuln) {
+      if (typeId === 'aquamarine') s.auraVuln = Math.min(0.80, s.auraVuln + 0.10 * (lv - 1));
+      else s.auraVuln = Math.min(0.50, s.auraVuln + 0.03 * (lv - 1));
+    }
     if (mimic) {
       // 天然祖母绿：复制周围 8 格的“技能”而不是基础攻击面板
       if (mimic.slowPct) { s.slowPct = Math.max(s.slowPct, mimic.slowPct); s.slowDur = Math.max(s.slowDur, mimic.slowDur || 0); }
@@ -5432,10 +5446,10 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
   const QUALITY_COSTS = [80, 150, 240, 360, 520];
   const PERFECT_COSTS = [180, 320, 500];
   const POWER_COSTS = [300, 550, 850, 1200, 1600];
-  const SKILL_COST = 200;
+  const SKILL_COST = 500;
   const DOWNGRADE_COST = 200;
   const REBUILD_COST = 500;
-  const SWAP_COST = SKILL_COST;
+  const SWAP_COST = 200;
   const RANGE_COST = SKILL_COST;
   const SPEED_COST = SKILL_COST;
   const DAMAGE_COST = SKILL_COST;
@@ -5699,10 +5713,17 @@ html:not(.is-mobile) .draft-actions .btn { min-width: 0; }
       c.poisonT -= dt;
       applyDamage(gd, c, c.poisonDps * dt, { dmgType: 'true', silent: true });
       if (!c.alive) return;
+      if (c.poisonT <= 0) c.poisonDps = 0;
     }
     if (c.burnT > 0) c.burnT -= dt;
-    if (c.vulnT > 0) c.vulnT -= dt;
-    if (c.slowT > 0) c.slowT -= dt;
+    if (c.vulnT > 0) {
+      c.vulnT -= dt;
+      if (c.vulnT <= 0) c.vuln = 0;
+    }
+    if (c.slowT > 0) {
+      c.slowT -= dt;
+      if (c.slowT <= 0) c.slowPct = 0;
+    }
     if (c.stunT > 0) {
       c.stunT -= dt;
       return;
